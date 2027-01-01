@@ -113,7 +113,7 @@ cd mods && sha256sum -c SHA256SUMS
 
 提交方式、分支命名、PR 里要写什么，都在 [CONTRIBUTING.md](CONTRIBUTING.md)。改完文档跑一下 `python3 scripts/verify.py`，CI 检查的也是这一条，本地过了基本就过了。
 
-CI 跑四件事：文档校验、Markdown 排版（不许 Tab、不许行尾空格、代码块要配对、不许 emoji）、`mods/` 里 19 个 jar 的哈希核对，以及一次**真实服务端冒烟测试**——用 GitHub Actions 起一台 NeoForge 1.21.1 服务器，把这 19 个 jar 全装进去，等它加载完，再用 `scripts/mc_probe.py` 按 Minecraft 协议发一次状态查询和一次离线登录，确认服务器真的肯把连接放进来。日志和崩溃报告作为 artifact 保留 14 天。
+CI 跑四件事：文档校验、Markdown 排版（不许 Tab、不许行尾空格、代码块要配对、不许 emoji）、`mods/` 里 19 个 jar 的哈希核对，以及一次**真实服务端冒烟测试**——用 GitHub Actions 起一台 NeoForge 1.21.1 服务器，装上 14 个服务端可用的模组（Sodium、ImmediatelyFast、Dynamic FPS、Mouse Tweaks 是纯客户端，装服务端会在 prelaunch 崩），等它加载完，再用 `scripts/mc_probe.py` 按 Minecraft 协议发一次状态查询和一次离线登录，确认服务器真的肯把连接放进来。日志和崩溃报告作为 artifact 保留 14 天。
 
 规矩只有几条：模组版本以 [mods.json](mods.json) 为准，升级版本单独开 PR；不加第二个通用优化模组（OptiFine 那类）；不提交存档、日志和密钥。
 

@@ -16,7 +16,8 @@
       "role": "自动化仓储与物流：文明的记忆库",
       "modrinth": "https://modrinth.com/mod/ae2",
       "mcmod": "https://www.mcmod.cn/class/260.html",
-      "license": "See GitHub repository for details"
+      "license": "See GitHub repository for details",
+      "side": "both"
     },
     {
       "name": "Applied Mekanistics",
@@ -28,7 +29,8 @@
       "role": "AE2 × Mekanism 物资互通",
       "modrinth": "https://modrinth.com/mod/applied-mekanistics",
       "mcmod": "https://www.mcmod.cn/class/6055.html",
-      "license": "See GitHub repository for details"
+      "license": "See GitHub repository for details",
+      "side": "both"
     },
     {
       "name": "Dynamic FPS",
@@ -40,7 +42,8 @@
       "role": "后台省电降帧",
       "modrinth": "https://modrinth.com/mod/dynamic-fps",
       "mcmod": "https://www.mcmod.cn/class/3074.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "client-only"
     },
     {
       "name": "Ferrite Core",
@@ -52,7 +55,8 @@
       "role": "内存优化：让旧城轻一点",
       "modrinth": "https://modrinth.com/mod/ferrite-core",
       "mcmod": "https://www.mcmod.cn/class/3888.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "both"
     },
     {
       "name": "GuideME",
@@ -64,7 +68,8 @@
       "role": "AE2 游戏内向导书",
       "modrinth": "https://modrinth.com/mod/guideme",
       "mcmod": "https://www.mcmod.cn/class/18414.html",
-      "license": "See GitHub repository for details"
+      "license": "See GitHub repository for details",
+      "side": "both"
     },
     {
       "name": "ImmediatelyFast",
@@ -76,7 +81,8 @@
       "role": "即时模式渲染加速",
       "modrinth": "https://modrinth.com/mod/immediatelyfast",
       "mcmod": "https://www.mcmod.cn/class/7948.html",
-      "license": "LGPL-3.0-or-later"
+      "license": "LGPL-3.0-or-later",
+      "side": "client-only"
     },
     {
       "name": "Jade",
@@ -88,7 +94,8 @@
       "role": "看向方块即见信息",
       "modrinth": "https://modrinth.com/mod/jade",
       "mcmod": "https://www.mcmod.cn/class/3482.html",
-      "license": "CC-BY-NC-SA-4.0"
+      "license": "CC-BY-NC-SA-4.0",
+      "side": "both"
     },
     {
       "name": "Just Enough Items",
@@ -100,7 +107,8 @@
       "role": "配方查询，文明的检索术",
       "modrinth": "https://modrinth.com/mod/jei",
       "mcmod": "https://www.mcmod.cn/class/459.html",
-      "license": "The MIT License (MIT)"
+      "license": "The MIT License (MIT)",
+      "side": "both"
     },
     {
       "name": "Lithium",
@@ -112,7 +120,8 @@
       "role": "游戏逻辑与 AI 优化",
       "modrinth": "https://modrinth.com/mod/lithium",
       "mcmod": "https://www.mcmod.cn/class/2292.html",
-      "license": "LGPL-3.0-only"
+      "license": "LGPL-3.0-only",
+      "side": "both"
     },
     {
       "name": "Lithostitched",
@@ -124,7 +133,8 @@
       "role": "世界生成配置库",
       "modrinth": "https://modrinth.com/mod/lithostitched",
       "mcmod": "https://www.mcmod.cn/class/15187.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "both"
     },
     {
       "name": "Mekanism",
@@ -136,7 +146,8 @@
       "role": "高科技机械与能源",
       "modrinth": "https://modrinth.com/mod/mekanism",
       "mcmod": "https://www.mcmod.cn/class/187.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "both"
     },
     {
       "name": "Mekanism: Generators",
@@ -148,7 +159,8 @@
       "role": "核能/发电机模块",
       "modrinth": "https://modrinth.com/mod/mekanism-generators",
       "mcmod": "https://www.mcmod.cn/class/1323.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "both"
     },
     {
       "name": "MezzConfig（库）",
@@ -160,7 +172,8 @@
       "role": "JEI 配置库",
       "modrinth": null,
       "mcmod": null,
-      "license": "META-INF/LICENSE-MezzConfig"
+      "license": "META-INF/LICENSE-MezzConfig",
+      "side": "library"
     },
     {
       "name": "Mouse Tweaks",
@@ -172,7 +185,8 @@
       "role": "鼠标手势管理背包",
       "modrinth": "https://modrinth.com/mod/mouse-tweaks",
       "mcmod": "https://www.mcmod.cn/class/1162.html",
-      "license": "BSD-3-Clause"
+      "license": "BSD-3-Clause",
+      "side": "client-only"
     },
     {
       "name": "Sodium",
@@ -184,7 +198,8 @@
       "role": "渲染引擎重建",
       "modrinth": "https://modrinth.com/mod/sodium",
       "mcmod": "https://www.mcmod.cn/class/2785.html",
-      "license": "Polyform-Shield-1.0.0"
+      "license": "Polyform-Shield-1.0.0",
+      "side": "client-only"
     },
     {
       "name": "Sons of Sins",
@@ -196,7 +211,8 @@
       "role": "七宗罪生物与战斗",
       "modrinth": "https://modrinth.com/mod/sons-of-sins",
       "mcmod": "https://www.mcmod.cn/class/6220.html",
-      "license": "Academic Free License v3.0"
+      "license": "Academic Free License v3.0",
+      "side": "both"
     },
     {
       "name": "Tectonic",
@@ -208,7 +224,8 @@
       "role": "极端地形塑造",
       "modrinth": "https://modrinth.com/mod/tectonic",
       "mcmod": "https://www.mcmod.cn/class/8005.html",
-      "license": "MIT"
+      "license": "MIT",
+      "side": "both"
     },
     {
       "name": "Timeless & Classics Guns: Zero",
@@ -220,7 +237,8 @@
       "role": "枪械与射击系统",
       "modrinth": "https://modrinth.com/mod/timeless-and-classics-zero",
       "mcmod": "https://www.mcmod.cn/class/14980.html",
-      "license": "GPL3 / CC BY-NC-ND 4.0"
+      "license": "GPL3 / CC BY-NC-ND 4.0",
+      "side": "both"
     },
     {
       "name": "Touhou Little Maid",
@@ -232,7 +250,9 @@
       "role": "女仆与陪伴",
       "modrinth": "https://modrinth.com/mod/touhou-little-maid",
       "mcmod": "https://www.mcmod.cn/class/1796.html",
-      "license": "MIT / CC BY-NC-SA 4.0"
+      "license": "MIT / CC BY-NC-SA 4.0",
+      "side": "both"
     }
-  ]
+  ],
+  "sideNotes": "sodium / immediatelyfast / dynamic_fps / mousetweaks 只装客户端；其余 14 个可装上服务端（mezz_config 是库）。"
 }

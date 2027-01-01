@@ -24,6 +24,8 @@ jobs:
         python: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - uses: actions/setup-python@v5
         with:
@@ -150,7 +152,22 @@ jobs:
           motd=AHCIDY CI smoke test
           EOF
           mkdir -p mods
-          cp ../mods/*.jar mods/
+          # 只装服务端可用的模组：client-only 的四个（sodium / immediatelyfast /
+          # dynamic_fps / mousetweaks）在专用服务端上会在 prelaunch 阶段直接崩
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          data = json.loads(pathlib.Path("../mods.json").read_text(encoding="utf-8"))
+          copied, skipped = [], []
+          for mod in data["mods"]:
+              src = pathlib.Path("..") / "mods" / mod["file"]
+              if mod.get("side") == "client-only":
+                  skipped.append(mod["modId"])
+                  continue
+              shutil.copy2(src, pathlib.Path("mods") / mod["file"])
+              copied.append(mod["modId"])
+          print("服务端模组:", len(copied), sorted(copied))
+          print("跳过(仅客户端):", sorted(skipped))
+          PY
           ls mods | wc -l
           echo "run.sh 存在: $(test -f run.sh && echo yes || echo no)"
 
