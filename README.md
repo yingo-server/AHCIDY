@@ -134,7 +134,7 @@ cd mods && sha256sum -c SHA256SUMS
 - **perf-manifest**：把 [perf-mods.json](perf-mods.json) 里 28 个模组全部下载一遍，逐个校验 sha1/sha512，并把每个模组的 side 判定结果打进 job summary。
 - **server-smoke**（两个变体）：真起一台 NeoForge 1.21.1 服务器。`base` 只装 15 个服务端可用的基础模组，`perf` 再叠上服务端可用的优化模组与依赖库。两者都用 `scripts/server_test.py` 走一遍：等 `Done (x.xxxs)! For help`，`/tick query` 采 MSPT，20 次状态查询测延迟，`scripts/mc_probe.py` 发一次离线登录（按 Minecraft 协议，不是刷日志），静置 30 秒统计 `Can't keep up`，最后 `/stop`。
 
-每次的结果会写成表格进 Actions 的 job summary，日志、崩溃报告和 `server-report.json` 作为 artifact 留 14 天。
+每次的结果会写成表格进 Actions 的 job summary，日志、崩溃报告和 `server-report.json` 作为 artifact 留 14 天。最近一次的数据与解读在 [docs/BENCH.md](docs/BENCH.md)——注意那组数字只能证明没有回归，不能拿来给优化模组打分，300 只牛 + 289 区块在 4 核 runner 上压不出区别。
 
 ## 参与进来
 

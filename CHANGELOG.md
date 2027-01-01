@@ -12,6 +12,8 @@
 - `scripts/mc_probe.py`：按 Minecraft 协议做状态查询与离线登录
 - CI：`perf-manifest` 与 `server-smoke`（base / perf 双变体）任务
 - `assets/`：自绘横幅与各模组官方图标（见 `assets/icons/NOTICE.md`）
+- `docs/BENCH.md`：基准测试方法、快照与解读
+- 基准脚本加负载阶段：289 区块 forceload + 300 只牛
 
 ## [0.1.0] - 2027-01-01
 
