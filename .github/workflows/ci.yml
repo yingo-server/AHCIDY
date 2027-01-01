@@ -29,6 +29,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
 
+      - name: Compile-check scripts
+        run: python3 -m py_compile scripts/*.py
+
       - name: Run repository verification
         run: python3 scripts/verify.py
 
@@ -49,7 +52,7 @@ jobs:
           ids = [m["modId"] for m in data["mods"]]
           assert len(ids) == len(set(ids)), f"duplicate modId: {ids}"
           for m in data["mods"]:
-              for key in ("name", "modId", "version", "role"):
+              for key in ("name", "modId", "version", "role", "license"):
                   assert m.get(key), f"{m.get('modId')} missing {key}"
           print("mods.json OK:", len(ids), "mods")
           PY
@@ -88,14 +91,144 @@ jobs:
           print("markdown lint OK")
           PY
 
-  summary:
+  server-smoke:
+    name: server smoke test (NeoForge 1.21.1 + 19 mods)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Confirm LFS jars are real files
+        run: |
+          ls -lh mods/*.jar | head -5
+          (cd mods && sha256sum --check --quiet SHA256SUMS)
+          echo "mods: $(ls mods/*.jar | wc -l) jars ready"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install NeoForge 1.21.1 server
+        run: |
+          set -euo pipefail
+          META=https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml
+          curl -fsSL --retry 5 --retry-delay 3 "$META" -o metadata.xml
+          NFV=$(grep -oE '<version>21\.1\.[0-9]+</version>' metadata.xml | tail -1 | sed -E 's/<\/?version>//g')
+          echo "NeoForge 版本: $NFV"
+          echo "$NFV" > neoforge-version.txt
+          curl -fsSL --retry 5 --retry-delay 3 \
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge/${NFV}/neoforge-${NFV}-installer.jar" \
+            -o installer.jar
+          ls -lh installer.jar
+          mkdir -p server
+          java -jar installer.jar --installServer server
+          ls server
+
+      - name: Configure server
+        run: |
+          set -euo pipefail
+          cd server
+          echo "eula=true" > eula.txt
+          cat > user_jvm_args.txt <<'EOF'
+          -Xms1536M
+          -Xmx3G
+          EOF
+          cat > server.properties <<'EOF'
+          online-mode=false
+          enforce-secure-profile=false
+          level-name=world
+          level-type=minecraft\:flat
+          view-distance=4
+          simulation-distance=4
+          spawn-protection=0
+          max-tick-time=-1
+          sync-chunk-writes=false
+          enable-status=true
+          motd=AHCIDY CI smoke test
+          EOF
+          mkdir -p mods
+          cp ../mods/*.jar mods/
+          ls mods | wc -l
+          echo "run.sh 存在: $(test -f run.sh && echo yes || echo no)"
+
+      - name: Boot server
+        id: boot
+        timeout-minutes: 25
+        run: |
+          set -uo pipefail
+          cd server
+          NFV=$(cat ../neoforge-version.txt)
+          nohup java -Xms1536M -Xmx3G \
+            "@libraries/net/neoforged/neoforge/${NFV}/unix_args.txt" nogui \
+            > server.log 2>&1 &
+          echo $! > server.pid
+          DEADLINE=$((SECONDS + 1200))
+          while [ $SECONDS -lt $DEADLINE ]; do
+            if grep -qE "Done \([0-9.]+s\)! For help" server.log; then
+              echo "服务端启动完成"
+              grep -E "Done \([0-9.]+s\)! For help" server.log | tail -1
+              exit 0
+            fi
+            if ! kill -0 "$(cat server.pid)" 2>/dev/null; then
+              echo "服务端进程已退出，日志尾部："
+              tail -80 server.log
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "等待启动超时，日志尾部："
+          tail -80 server.log
+          exit 1
+
+      - name: Simulate a client connection
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python3 scripts/mc_probe.py 127.0.0.1 25565
+
+      - name: Stop server and collect logs
+        if: always()
+        run: |
+          set +e
+          cd server 2>/dev/null || exit 0
+          if [ -f server.pid ]; then kill "$(cat server.pid)" 2>/dev/null; sleep 5; fi
+          echo "--- server.log (head) ---"; head -30 server.log 2>/dev/null
+          echo "--- server.log (tail) ---"; tail -40 server.log 2>/dev/null
+          {
+            echo "### AHCIDY server smoke test"
+            echo "- NeoForge: $(cat ../neoforge-version.txt 2>/dev/null)"
+            echo "- mods: $(ls mods/*.jar 2>/dev/null | wc -l)"
+            echo "- boot: $(grep -oE 'Done \([0-9.]+s\)' server.log 2>/dev/null | tail -1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-logs
+          path: |
+            server/server.log
+            server/crash-reports/
+            server/logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ci-summary:
     name: ci summary
-    needs: [verify, markdown-lint]
+    needs: [verify, markdown-lint, server-smoke]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Report
         run: |
-          echo "### AHCIDY docs CI ✅" >> "$GITHUB_STEP_SUMMARY"
-          echo "- verify: passed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- markdown-lint: passed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### AHCIDY CI"
+            echo "- verify: ${{ needs.verify.result }}"
+            echo "- markdown-lint: ${{ needs.markdown-lint.result }}"
+            echo "- server-smoke: ${{ needs.server-smoke.result }}"
+            echo "- commit: ${{ github.sha }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "verify=${{ needs.verify.result }} markdown=${{ needs.markdown-lint.result }} server=${{ needs.server-smoke.result }}"
+          test "${{ needs.server-smoke.result }}" = "success"
