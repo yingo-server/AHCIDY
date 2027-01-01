@@ -16,8 +16,8 @@ import sys
 import zlib
 
 PROTOCOL = 767  # Minecraft 1.21.1
-HOST = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
-PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 25565
+HOST = "127.0.0.1"
+PORT = 25565
 USERNAME = "ahcidy_ci_probe"
 TIMEOUT = 30.0
 
@@ -153,6 +153,11 @@ def try_login(host: str, port: int, username: str) -> dict:
 
 
 def main() -> int:
+    global HOST, PORT
+    if len(sys.argv) > 1:
+        HOST = sys.argv[1]
+    if len(sys.argv) > 2:
+        PORT = int(sys.argv[2])
     print(f"探测 {HOST}:{PORT}")
     conn = Conn(HOST, PORT)
     try:
