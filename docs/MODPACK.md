@@ -31,9 +31,12 @@
    建议统一到 1.2.0（单独放一份 apollib 1.2.0，或替换 Tectonic 内嵌版本）。
 2. **依赖链**：JEI 依赖 mezz_config；AE2 依赖 guideme；appmek 依赖 AE2 + Mekanism；
    MekanismGenerators 依赖 Mekanism。以上都已随包提供。
-3. **性能优化补全（规划）**：ModernFix、EntityCulling、BadOptimizations、Sodium Extra、
-   Reese's Sodium Options、More Culling、Noisiumed、C2ME(NeoForge)、Structure Layout Optimizer、
-   Particle Core、Chunky、Spark、Neruina。（全部已确认存在 1.21.1 + neoforge 版本）
+3. **性能优化补全**：清单在 `perf-mods.json`，共 13 个：ModernFix、EntityCulling、
+   BadOptimizations、Sodium Extra、Reese's Sodium Options、More Culling、Noisiumed、
+   C2ME (NeoForge)、Structure Layout Optimizer、Particle Core、Chunky、Spark、Neruina。
+   仓库不分发这些 jar，由 `scripts/fetch_perf_mods.py` 按 Modrinth 官方接口下载并校验
+   sha1/sha512（CI 里跑）。其中 EntityCulling、Sodium Extra、Reese's Sodium Options、
+   More Culling、Particle Core 是纯客户端，放服务端会崩。
 
 ## 装机流程
 

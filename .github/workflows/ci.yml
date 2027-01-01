@@ -1,4 +1,4 @@
-name: docs-ci
+name: ci
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-ci-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
           (cd mods && sha256sum --check --quiet SHA256SUMS)
           echo "mods/: $(ls mods/*.jar | wc -l) jars, checksums OK"
 
-      - name: Validate mods.json schema
+      - name: Validate manifests
         run: |
           python3 - <<'PY'
           import json, pathlib
@@ -54,9 +54,16 @@ jobs:
           ids = [m["modId"] for m in data["mods"]]
           assert len(ids) == len(set(ids)), f"duplicate modId: {ids}"
           for m in data["mods"]:
-              for key in ("name", "modId", "version", "role", "license"):
+              for key in ("name", "modId", "version", "role", "license", "side"):
                   assert m.get(key), f"{m.get('modId')} missing {key}"
-          print("mods.json OK:", len(ids), "mods")
+          perf = json.loads(pathlib.Path("perf-mods.json").read_text(encoding="utf-8"))
+          assert perf["minecraft"] == "1.21.1" and perf["loader"] == "neoforge"
+          slugs = [m["slug"] for m in perf["mods"]]
+          assert len(slugs) == len(set(slugs)) == 13, slugs
+          for m in perf["mods"]:
+              for key in ("name", "slug", "version", "side", "role"):
+                  assert m.get(key), f"{m} missing {key}"
+          print("mods.json OK:", len(ids), "mods; perf-mods.json OK:", len(slugs), "mods")
           PY
 
   markdown-lint:
@@ -93,10 +100,51 @@ jobs:
           print("markdown lint OK")
           PY
 
-  server-smoke:
-    name: server smoke test (NeoForge 1.21.1 + 19 mods)
+  perf-manifest:
+    name: 解析性能模组清单（Modrinth 下载 + 哈希校验）
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and hash-check perf-mods.json
+        run: python3 scripts/fetch_perf_mods.py --dest "$RUNNER_TEMP/perf-mods" --report perf-report.json
+
+      - name: Show report
+        run: |
+          {
+            echo "### 性能模组清单解析"
+            echo ""
+            echo "| 模组 | 版本 | 文件 | 大小 | 哈希 |"
+            echo "|---|---|---|---|---|"
+            python3 - <<'PY'
+          import json
+          r = json.load(open("perf-report.json"))
+          for m in r["downloaded"]:
+              print(f"| {m['name']} | {m['version']} | `{m['file']}` | {m['sizeMB']} MB | {'OK' if m['ok'] else 'MISMATCH'} |")
+          print()
+          print("跳过（仅客户端）:", ", ".join(r["skipped_client_only"]) or "无")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-report
+          path: perf-report.json
+          retention-days: 14
+
+  server-smoke:
+    name: server smoke test (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, perf]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,7 +152,7 @@ jobs:
 
       - name: Confirm LFS jars are real files
         run: |
-          ls -lh mods/*.jar | head -5
+          ls -lh mods/*.jar | head -3
           (cd mods && sha256sum --check --quiet SHA256SUMS)
           echo "mods: $(ls mods/*.jar | wc -l) jars ready"
 
@@ -124,7 +172,6 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 3 \
             "https://maven.neoforged.net/releases/net/neoforged/neoforge/${NFV}/neoforge-${NFV}-installer.jar" \
             -o installer.jar
-          ls -lh installer.jar
           mkdir -p server
           java -jar installer.jar --installServer server
           ls server
@@ -152,37 +199,39 @@ jobs:
           motd=AHCIDY CI smoke test
           EOF
           mkdir -p mods
-          # 只装服务端可用的模组：client-only 的四个（sodium / immediatelyfast /
-          # dynamic_fps / mousetweaks）在专用服务端上会在 prelaunch 阶段直接崩
+          # 基础整合包：只装服务端可用的模组（sodium / immediatelyfast / dynamic_fps /
+          # mousetweaks 是纯客户端，装在专用服务端会在 prelaunch 阶段直接崩）
           python3 - <<'PY'
           import json, pathlib, shutil
           data = json.loads(pathlib.Path("../mods.json").read_text(encoding="utf-8"))
           copied, skipped = [], []
           for mod in data["mods"]:
-              src = pathlib.Path("..") / "mods" / mod["file"]
               if mod.get("side") == "client-only":
                   skipped.append(mod["modId"])
                   continue
-              shutil.copy2(src, pathlib.Path("mods") / mod["file"])
+              shutil.copy2(pathlib.Path("..") / "mods" / mod["file"], pathlib.Path("mods") / mod["file"])
               copied.append(mod["modId"])
-          print("服务端模组:", len(copied), sorted(copied))
+          print("基础服务端模组:", len(copied))
           print("跳过(仅客户端):", sorted(skipped))
           PY
-          ls mods | wc -l
-          echo "run.sh 存在: $(test -f run.sh && echo yes || echo no)"
+
+      - name: Download perf mods from Modrinth (perf variant)
+        if: matrix.variant == 'perf'
+        run: python3 scripts/fetch_perf_mods.py --dest server/mods --server-only
 
       - name: Boot server
         id: boot
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: |
           set -uo pipefail
           cd server
+          echo "mods 数量: $(ls mods/*.jar | wc -l)"
           NFV=$(cat ../neoforge-version.txt)
           nohup java -Xms1536M -Xmx3G \
             "@libraries/net/neoforged/neoforge/${NFV}/unix_args.txt" nogui \
             > server.log 2>&1 &
           echo $! > server.pid
-          DEADLINE=$((SECONDS + 1200))
+          DEADLINE=$((SECONDS + 1500))
           while [ $SECONDS -lt $DEADLINE ]; do
             if grep -qE "Done \([0-9.]+s\)! For help" server.log; then
               echo "服务端启动完成"
@@ -191,20 +240,18 @@ jobs:
             fi
             if ! kill -0 "$(cat server.pid)" 2>/dev/null; then
               echo "服务端进程已退出，日志尾部："
-              tail -80 server.log
+              tail -100 server.log
               exit 1
             fi
             sleep 5
           done
           echo "等待启动超时，日志尾部："
-          tail -80 server.log
+          tail -100 server.log
           exit 1
 
       - name: Simulate a client connection
         timeout-minutes: 5
-        run: |
-          set -euo pipefail
-          python3 scripts/mc_probe.py 127.0.0.1 25565
+        run: python3 scripts/mc_probe.py 127.0.0.1 25565
 
       - name: Stop server and collect logs
         if: always()
@@ -212,10 +259,9 @@ jobs:
           set +e
           cd server 2>/dev/null || exit 0
           if [ -f server.pid ]; then kill "$(cat server.pid)" 2>/dev/null; sleep 5; fi
-          echo "--- server.log (head) ---"; head -30 server.log 2>/dev/null
           echo "--- server.log (tail) ---"; tail -40 server.log 2>/dev/null
           {
-            echo "### AHCIDY server smoke test"
+            echo "### server smoke test: ${{ matrix.variant }}"
             echo "- NeoForge: $(cat ../neoforge-version.txt 2>/dev/null)"
             echo "- mods: $(ls mods/*.jar 2>/dev/null | wc -l)"
             echo "- boot: $(grep -oE 'Done \([0-9.]+s\)' server.log 2>/dev/null | tail -1)"
@@ -224,7 +270,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: server-logs
+          name: server-logs-${{ matrix.variant }}
           path: |
             server/server.log
             server/crash-reports/
@@ -234,7 +280,7 @@ jobs:
 
   ci-summary:
     name: ci summary
-    needs: [verify, markdown-lint, server-smoke]
+    needs: [verify, markdown-lint, perf-manifest, server-smoke]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -244,8 +290,11 @@ jobs:
             echo "### AHCIDY CI"
             echo "- verify: ${{ needs.verify.result }}"
             echo "- markdown-lint: ${{ needs.markdown-lint.result }}"
+            echo "- perf-manifest: ${{ needs.perf-manifest.result }}"
             echo "- server-smoke: ${{ needs.server-smoke.result }}"
             echo "- commit: ${{ github.sha }}"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "verify=${{ needs.verify.result }} markdown=${{ needs.markdown-lint.result }} server=${{ needs.server-smoke.result }}"
+          echo "verify=${{ needs.verify.result }} md=${{ needs.markdown-lint.result }} perf=${{ needs.perf-manifest.result }} server=${{ needs.server-smoke.result }}"
+          test "${{ needs.verify.result }}" = "success"
+          test "${{ needs.markdown-lint.result }}" = "success"
           test "${{ needs.server-smoke.result }}" = "success"

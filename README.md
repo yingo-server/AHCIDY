@@ -89,7 +89,7 @@ cd mods && sha256sum -c SHA256SUMS
 
 现在包里的优化只做了四件：Sodium 管渲染，Lithium 管逻辑，FerriteCore 管内存，ImmediatelyFast 管即时渲染，再加 Dynamic FPS 管后台。还有不少能做的，规划是这些（全部确认有 1.21.1 + NeoForge 版本）：ModernFix、EntityCulling、BadOptimizations、Sodium Extra、Reese's Sodium Options、More Culling、Noisiumed、C2ME (NeoForge)、Structure Layout Optimizer、Particle Core、Chunky、Spark、Neruina。
 
-具体怎么调，看 [docs/MODPACK.md](docs/MODPACK.md) 里那份分层说明；实测数据欢迎直接往 issue 里贴，帧数和 TPS 各是多少、开没开光影、显卡型号，写这些就够用。哪一条在你机器上是负优化，也是有效结论，我们会记进去。
+这 13 个的版本清单在 [perf-mods.json](perf-mods.json)，仓库不带这些 jar，CI 会用 `scripts/fetch_perf_mods.py` 去 Modrinth 官方接口下载并校验哈希，然后起一台装好的服务端跑一遍（见下面 CI 那段）。具体怎么调，看 [docs/MODPACK.md](docs/MODPACK.md) 里那份分层说明；实测数据欢迎直接往 issue 里贴，帧数和 TPS 各是多少、开没开光影、显卡型号，写这些就够用。哪一条在你机器上是负优化，也是有效结论，我们会记进去。
 
 ## 路线图
 
@@ -113,7 +113,12 @@ cd mods && sha256sum -c SHA256SUMS
 
 提交方式、分支命名、PR 里要写什么，都在 [CONTRIBUTING.md](CONTRIBUTING.md)。改完文档跑一下 `python3 scripts/verify.py`，CI 检查的也是这一条，本地过了基本就过了。
 
-CI 跑四件事：文档校验、Markdown 排版（不许 Tab、不许行尾空格、代码块要配对、不许 emoji）、`mods/` 里 19 个 jar 的哈希核对，以及一次**真实服务端冒烟测试**——用 GitHub Actions 起一台 NeoForge 1.21.1 服务器，装上 14 个服务端可用的模组（Sodium、ImmediatelyFast、Dynamic FPS、Mouse Tweaks 是纯客户端，装服务端会在 prelaunch 崩），等它加载完，再用 `scripts/mc_probe.py` 按 Minecraft 协议发一次状态查询和一次离线登录，确认服务器真的肯把连接放进来。日志和崩溃报告作为 artifact 保留 14 天。
+CI 跑这些事：文档校验、Markdown 排版（不许 Tab、不许行尾空格、代码块要配对、不许 emoji）、`mods/` 里 19 个 jar 的哈希核对、`perf-mods.json` 的下载与哈希校验（13 个优化模组，从 Modrinth 官方接口取），以及**两轮真实服务端冒烟测试**：
+
+- `base`：GitHub Actions 起一台 NeoForge 1.21.1 服务器，装上 14 个服务端可用的模组（Sodium、ImmediatelyFast、Dynamic FPS、Mouse Tweaks 是纯客户端，装服务端会在 prelaunch 崩）。
+- `perf`：同一台服务器，再叠上 8 个服务端可用的优化模组（ModernFix、BadOptimizations、Noisiumed、C2ME、Structure Layout Optimizer、Chunky、Spark、Neruina）。
+
+两轮都是加载完成后，用 `scripts/mc_probe.py` 按 Minecraft 协议发一次状态查询和一次离线登录，确认服务器真的肯把连接放进来。日志和崩溃报告作为 artifact 保留 14 天。
 
 规矩只有几条：模组版本以 [mods.json](mods.json) 为准，升级版本单独开 PR；不加第二个通用优化模组（OptiFine 那类）；不提交存档、日志和密钥。
 
