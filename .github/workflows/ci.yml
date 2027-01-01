@@ -188,7 +188,8 @@ jobs:
           import json
           r = json.load(open("server-report.json"))
           print(f"| 启动耗时 | {r['bootSeconds']} s |")
-          print(f"| MSPT 中位数 | {r['msptMedian'] if r['msptMedian'] is not None else 'n/a'} ms |")
+          print(f"| 空载 MSPT 中位数 | {r['msptMedian'] if r['msptMedian'] is not None else 'n/a'} ms |")
+          print(f"| 负载 MSPT 中位数（{r.get('loadMods', 0)} 只牛 + 289 区块 forceload） | {r.get('loadMsptMedian') if r.get('loadMsptMedian') is not None else 'n/a'} ms |")
           print(f"| 状态查询延迟中位数 | {r['statusPingMsMedian']} ms（{r['statusPings']} 次） |")
           print(f"| 离线登录 | {'通过' if r['loginOk'] else '失败'} |")
           print(f"| Can't keep up（闲置 30s） | {r['cantKeepUp']} |")

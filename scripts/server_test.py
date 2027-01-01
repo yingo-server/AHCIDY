@@ -83,6 +83,7 @@ def main() -> int:
     ap.add_argument("--report", default="server-report.json")
     ap.add_argument("--boot-timeout", type=int, default=1500)
     ap.add_argument("--idle", type=int, default=30)
+    ap.add_argument("--load", type=int, default=300, help="负载阶段召唤的生物数量（0 关闭）")
     args = ap.parse_args()
 
     srv = pathlib.Path(args.server_dir).resolve()
@@ -117,6 +118,23 @@ def main() -> int:
             new = read_log(log)[len(before):]
             behind = len(re.findall(r"Can't keep up", new))
 
+            load_mspt = []
+            if args.load:
+                for cmd in (
+                    "forceload add -64 -64 64 64",
+                    "gamerule doMobSpawning false",
+                    "execute positioned 0 -59 0 run summon minecraft:cow ~ ~ ~",
+                ):
+                    send(proc, cmd)
+                for _ in range(args.load):
+                    send(proc, "execute positioned 0 -59 0 run summon minecraft:cow ~ ~ ~")
+                time.sleep(15)
+                load_mspt = sample_tick(proc, log, rounds=3)
+                send(proc, "kill @e[type=minecraft:cow]")
+                send(proc, "forceload remove all")
+                time.sleep(5)
+                print("负载 MSPT:", load_mspt or "无 /tick 输出")
+
             send(proc, "stop")
             try:
                 proc.wait(timeout=120)
@@ -132,6 +150,9 @@ def main() -> int:
                 "statusPings": len(lat),
                 "loginOk": True,
                 "cantKeepUp": behind,
+                "loadMods": args.load,
+                "loadMsptSamples": [round(v, 3) for v in load_mspt],
+                "loadMsptMedian": round(statistics.median(load_mspt), 3) if load_mspt else None,
                 "mods": len(list((srv / "mods").glob("*.jar"))),
             }
             pathlib.Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2),
