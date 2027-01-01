@@ -108,6 +108,11 @@ def check_readme() -> list[str]:
                 continue
             if not (ROOT / path).exists():
                 errors.append(f"line {i}: relative link points at missing file {path!r}")
+        for src in re.findall(r'src="([^"]+)"', line):
+            if src.startswith(("http://", "https://", "data:")):
+                continue
+            if not (ROOT / src).exists():
+                errors.append(f"line {i}: image src points at missing file {src!r}")
     return lines
 
 

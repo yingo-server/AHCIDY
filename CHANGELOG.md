@@ -2,6 +2,17 @@
 
 本项目遵循「按阶段记大事」的写法，不追求语义化版本号的仪式感。
 
+## [Unreleased]
+
+### 新增
+
+- `perf-mods.json`：28 条性能优化补全清单（下载与校验交给 CI）
+- `scripts/fetch_perf_mods.py`：按清单从 Modrinth 下载并校验 sha1/sha512
+- `scripts/server_test.py`：起服 + MSPT 采样 + 状态查询延迟 + 离线登录探测 + 闲置计数
+- `scripts/mc_probe.py`：按 Minecraft 协议做状态查询与离线登录
+- CI：`perf-manifest` 与 `server-smoke`（base / perf 双变体）任务
+- `assets/`：自绘横幅与各模组官方图标（见 `assets/icons/NOTICE.md`）
+
 ## [0.1.0] - 2027-01-01
 
 ### 新增

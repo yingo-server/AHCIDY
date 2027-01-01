@@ -2,6 +2,7 @@
 """按 perf-mods.json 从 Modrinth 官方接口下载性能优化模组并校验哈希。
 
 仓库不分发这些 jar，只放版本清单；下载与校验交给 CI（或本地手动跑）。
+side=auto 的条目会读下载到的 jar 里 neoforge.mods.toml 的 side 声明自动判定。
 """
 from __future__ import annotations
 
@@ -9,10 +10,12 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import sys
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 
 API = "https://api.modrinth.com/v2"
 UA = "AHCIDY-CI/1.0 (https://github.com/yingo-server/AHCIDY)"
@@ -38,13 +41,29 @@ def download(url: str, dest: pathlib.Path, retries: int = 4) -> None:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=180) as resp:
-                data = resp.read()
-            dest.write_bytes(data)
+                dest.write_bytes(resp.read())
             return
         except Exception as exc:  # noqa: BLE001
             last = exc
             time.sleep(3 + attempt * 3)
     raise SystemExit(f"下载失败 {url}: {last}")
+
+
+def detect_side(jar: pathlib.Path) -> str:
+    """读 jar 内 mods.toml：所有 side 声明都是 CLIENT 就判为 client-only。"""
+    try:
+        with zipfile.ZipFile(jar) as z:
+            text = ""
+            for name in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
+                if name in z.namelist():
+                    text = z.read(name).decode("utf-8", "replace")
+                    break
+        sides = {s.upper() for s in re.findall(r'side\s*=\s*"(\w+)"', text)}
+        if sides == {"CLIENT"}:
+            return "client-only"
+        return "both"
+    except Exception:  # noqa: BLE001
+        return "unknown"
 
 
 def main() -> int:
@@ -62,9 +81,6 @@ def main() -> int:
     report, failed, skipped = [], [], []
 
     for entry in manifest["mods"]:
-        if args.server_only and entry.get("side") == "client-only":
-            skipped.append(entry["name"])
-            continue
         versions = http_json(f"{API}/project/{entry['slug']}/version{qs}")
         picked = next((v for v in versions if v["version_number"] == entry["version"]), None)
         if picked is None:
@@ -77,25 +93,42 @@ def main() -> int:
         files = picked["files"]
         primary = next((f for f in files if f.get("primary")), files[0])
         target = dest / primary["filename"]
+
+        side = entry.get("side", "both")
+        if side == "auto" and args.server_only and target.exists():
+            side = detect_side(target)
+
+        if args.server_only and side == "client-only":
+            skipped.append(entry["name"])
+            report.append({"name": entry["name"], "slug": entry["slug"],
+                           "version": picked["version_number"], "file": primary["filename"],
+                           "side": "client-only", "skipped": True, "ok": True})
+            print(f"  {entry['name']:<28} {picked['version_number']:<28} 跳过（仅客户端）")
+            continue
+
         download(primary["url"], target)
         body = target.read_bytes()
         sha1 = hashlib.sha1(body).hexdigest()
         sha512 = hashlib.sha512(body).hexdigest()
         ok = sha1 == primary["hashes"].get("sha1", sha1) and sha512 == primary["hashes"].get("sha512", sha512)
-        print(f"  {entry['name']:<28} {picked['version_number']:<28} {primary['filename']:<58} {'OK' if ok else 'HASH MISMATCH'}")
+        if side == "auto":
+            side = detect_side(target)
+            print(f"    ^ {entry['name']} 判定 side={side}")
+        print(f"  {entry['name']:<28} {picked['version_number']:<28} {primary['filename']:<56} {side:<12} {'OK' if ok else 'HASH MISMATCH'}")
         report.append({
             "name": entry["name"], "slug": entry["slug"], "version": picked["version_number"],
             "file": primary["filename"], "sizeMB": round(primary["size"] / 1048576, 2),
-            "sha1": sha1, "sha512": sha512, "ok": ok,
+            "side": side, "sha1": sha1, "sha512": sha512, "ok": ok, "skipped": False,
         })
         if not ok:
             failed.append(f"{entry['name']}: 哈希不匹配")
 
-    print(f"下载 {len(report)} 个，跳过(client-only) {len(skipped)} 个 -> {skipped}")
+    kept = [r for r in report if not r["skipped"]]
+    print(f"下载 {len(kept)} 个，跳过(client-only) {len(skipped)} 个 -> {skipped}")
     if args.report:
-        pathlib.Path(args.report).write_text(
-            json.dumps({"downloaded": report, "skipped_client_only": skipped, "failed": failed},
-                       ensure_ascii=False, indent=2), encoding="utf-8")
+        pathlib.Path(args.report).write_text(json.dumps(
+            {"downloaded": kept, "skipped_client_only": skipped, "failed": failed},
+            ensure_ascii=False, indent=2), encoding="utf-8")
     if failed:
         print("失败:", failed)
         return 1

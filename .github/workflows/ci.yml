@@ -44,27 +44,7 @@ jobs:
           echo "mods/: $(ls mods/*.jar | wc -l) jars, checksums OK"
 
       - name: Validate manifests
-        run: |
-          python3 - <<'PY'
-          import json, pathlib
-          data = json.loads(pathlib.Path("mods.json").read_text(encoding="utf-8"))
-          assert data["minecraft"] == "1.21.1", data["minecraft"]
-          assert data["loader"] == "neoforge", data["loader"]
-          assert data["modCount"] == len(data["mods"]) == 19, data["modCount"]
-          ids = [m["modId"] for m in data["mods"]]
-          assert len(ids) == len(set(ids)), f"duplicate modId: {ids}"
-          for m in data["mods"]:
-              for key in ("name", "modId", "version", "role", "license", "side"):
-                  assert m.get(key), f"{m.get('modId')} missing {key}"
-          perf = json.loads(pathlib.Path("perf-mods.json").read_text(encoding="utf-8"))
-          assert perf["minecraft"] == "1.21.1" and perf["loader"] == "neoforge"
-          slugs = [m["slug"] for m in perf["mods"]]
-          assert len(slugs) == len(set(slugs)) == 13, slugs
-          for m in perf["mods"]:
-              for key in ("name", "slug", "version", "side", "role"):
-                  assert m.get(key), f"{m} missing {key}"
-          print("mods.json OK:", len(ids), "mods; perf-mods.json OK:", len(slugs), "mods")
-          PY
+        run: python3 scripts/check_manifests.py
 
   markdown-lint:
     name: markdown lint
@@ -77,33 +57,12 @@ jobs:
           python-version: "3.12"
 
       - name: Lint markdown formatting
-        run: |
-          python3 - <<'PY'
-          import pathlib, re, sys
-          bad = []
-          for p in sorted(pathlib.Path(".").rglob("*.md")):
-              if ".git" in p.parts:
-                  continue
-              text = p.read_text(encoding="utf-8")
-              if text and not text.endswith("\n"):
-                  bad.append(f"{p}: missing trailing newline")
-              if len(re.findall(r"^\s*(```|~~~)", text, flags=re.M)) % 2:
-                  bad.append(f"{p}: unbalanced code fences")
-              if "\t" in text:
-                  bad.append(f"{p}: tab character")
-              for i, line in enumerate(text.splitlines(), 1):
-                  if line.rstrip() != line and line.strip():
-                      bad.append(f"{p}:{i}: trailing whitespace")
-          if bad:
-              print("\n".join(bad))
-              sys.exit(1)
-          print("markdown lint OK")
-          PY
+        run: python3 scripts/lint_markdown.py
 
   perf-manifest:
     name: 解析性能模组清单（Modrinth 下载 + 哈希校验）
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -117,15 +76,15 @@ jobs:
       - name: Show report
         run: |
           {
-            echo "### 性能模组清单解析"
+            echo "### 性能模组清单解析（${{ github.sha }}）"
             echo ""
-            echo "| 模组 | 版本 | 文件 | 大小 | 哈希 |"
-            echo "|---|---|---|---|---|"
+            echo "| 模组 | 版本 | 文件 | 大小 | 侧 | 哈希 |"
+            echo "|---|---|---|---|---|---|"
             python3 - <<'PY'
           import json
           r = json.load(open("perf-report.json"))
           for m in r["downloaded"]:
-              print(f"| {m['name']} | {m['version']} | `{m['file']}` | {m['sizeMB']} MB | {'OK' if m['ok'] else 'MISMATCH'} |")
+              print(f"| {m['name']} | {m['version']} | `{m['file']}` | {m['sizeMB']} MB | {m.get('side','?')} | {'OK' if m['ok'] else 'MISMATCH'} |")
           print()
           print("跳过（仅客户端）:", ", ".join(r["skipped_client_only"]) or "无")
           PY
@@ -199,72 +158,44 @@ jobs:
           motd=AHCIDY CI smoke test
           EOF
           mkdir -p mods
-          # 基础整合包：只装服务端可用的模组（sodium / immediatelyfast / dynamic_fps /
-          # mousetweaks 是纯客户端，装在专用服务端会在 prelaunch 阶段直接崩）
-          python3 - <<'PY'
-          import json, pathlib, shutil
-          data = json.loads(pathlib.Path("../mods.json").read_text(encoding="utf-8"))
-          copied, skipped = [], []
-          for mod in data["mods"]:
-              if mod.get("side") == "client-only":
-                  skipped.append(mod["modId"])
-                  continue
-              shutil.copy2(pathlib.Path("..") / "mods" / mod["file"], pathlib.Path("mods") / mod["file"])
-              copied.append(mod["modId"])
-          print("基础服务端模组:", len(copied))
-          print("跳过(仅客户端):", sorted(skipped))
-          PY
+          python3 ../scripts/install_base_mods.py --dest mods
 
       - name: Download perf mods from Modrinth (perf variant)
         if: matrix.variant == 'perf'
         run: python3 scripts/fetch_perf_mods.py --dest server/mods --server-only
 
-      - name: Boot server
-        id: boot
-        timeout-minutes: 30
+      - name: Boot server, probe and benchmark
+        timeout-minutes: 40
         run: |
-          set -uo pipefail
-          cd server
-          echo "mods 数量: $(ls mods/*.jar | wc -l)"
-          NFV=$(cat ../neoforge-version.txt)
-          nohup java -Xms1536M -Xmx3G \
-            "@libraries/net/neoforged/neoforge/${NFV}/unix_args.txt" nogui \
-            > server.log 2>&1 &
-          echo $! > server.pid
-          DEADLINE=$((SECONDS + 1500))
-          while [ $SECONDS -lt $DEADLINE ]; do
-            if grep -qE "Done \([0-9.]+s\)! For help" server.log; then
-              echo "服务端启动完成"
-              grep -E "Done \([0-9.]+s\)! For help" server.log | tail -1
-              exit 0
-            fi
-            if ! kill -0 "$(cat server.pid)" 2>/dev/null; then
-              echo "服务端进程已退出，日志尾部："
-              tail -100 server.log
-              exit 1
-            fi
-            sleep 5
-          done
-          echo "等待启动超时，日志尾部："
-          tail -100 server.log
-          exit 1
+          set -euo pipefail
+          echo "mods 数量: $(ls server/mods/*.jar | wc -l)"
+          python3 scripts/server_test.py --server-dir server --report server-report.json \
+            --boot-timeout 1500 --idle 30 | tee bench.txt
 
-      - name: Simulate a client connection
-        timeout-minutes: 5
-        run: python3 scripts/mc_probe.py 127.0.0.1 25565
-
-      - name: Stop server and collect logs
+      - name: Publish smoke + bench summary
         if: always()
         run: |
-          set +e
-          cd server 2>/dev/null || exit 0
-          if [ -f server.pid ]; then kill "$(cat server.pid)" 2>/dev/null; sleep 5; fi
-          echo "--- server.log (tail) ---"; tail -40 server.log 2>/dev/null
           {
-            echo "### server smoke test: ${{ matrix.variant }}"
-            echo "- NeoForge: $(cat ../neoforge-version.txt 2>/dev/null)"
-            echo "- mods: $(ls mods/*.jar 2>/dev/null | wc -l)"
-            echo "- boot: $(grep -oE 'Done \([0-9.]+s\)' server.log 2>/dev/null | tail -1)"
+            echo "### server smoke + bench: ${{ matrix.variant }}"
+            echo ""
+            echo "- 模组数: $(ls server/mods/*.jar 2>/dev/null | wc -l)"
+            echo "- NeoForge: $(cat neoforge-version.txt 2>/dev/null)"
+            echo ""
+            if [ -f server-report.json ]; then
+              echo "| 指标 | 数值 |"
+              echo "|---|---|"
+              python3 - <<'PY'
+          import json
+          r = json.load(open("server-report.json"))
+          print(f"| 启动耗时 | {r['bootSeconds']} s |")
+          print(f"| MSPT 中位数 | {r['msptMedian'] if r['msptMedian'] is not None else 'n/a'} ms |")
+          print(f"| 状态查询延迟中位数 | {r['statusPingMsMedian']} ms（{r['statusPings']} 次） |")
+          print(f"| 离线登录 | {'通过' if r['loginOk'] else '失败'} |")
+          print(f"| Can't keep up（闲置 30s） | {r['cantKeepUp']} |")
+          PY
+            else
+              echo "（无 server-report.json，见日志 artifact）"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -275,6 +206,8 @@ jobs:
             server/server.log
             server/crash-reports/
             server/logs/
+            server-report.json
+            bench.txt
           if-no-files-found: ignore
           retention-days: 14
 
