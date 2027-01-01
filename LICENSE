@@ -1,21 +1,42 @@
-MIT License
+AHCIDY 许可与权利归属说明
+=========================
 
-Copyright (c) 2027 yingo-server
+本仓库包含两类内容，许可完全不同，请分开看。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+一、mods/ 目录下的模组文件（19 个 .jar）
+----------------------------------------
+这些文件不是本项目的作品。它们的著作权、相关权利与适用许可，完全归各自
+的模组作者与团队所有，本仓库不主张其中任何一部分权利，也不对这些文件
+再授予任何许可。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+- 仓库里的 jar 是原样收录，未作修改、未重新编译、未去除任何版权声明。
+  每个文件的 SHA-256 记在 mods/SHA256SUMS 里，可逐字节核对。
+- 各模组的许可各不相同，逐条列在 mods/NOTICE.md，以作者仓库中的原文为准。
+  其中有的许可允许再分发（如 MIT、LGPL、CC-BY-NC-SA），有的对再分发或
+  修改有限制（如 CC-BY-NC-ND、Polyform Shield）。本仓库把它们放在这里，
+  只用于 1.21.1 NeoForge 整合包的分发、安装与存档备份，非商业用途，
+  并完整标注作者与官方来源链接。
+- 如果你要拿这些模组做别的事，请遵守各模组自己的许可。需要最新版本、
+  更新支持、源代码或问题反馈，请去作者的项目页面，不要找我们。
+- 任何模组作者、团队或权利人如果不希望自己的作品出现在这里，告知一声，
+  我们会立即删除对应文件与相关记录，不做辩解。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本声明不构成对被收录模组的任何授权，也不改变各模组的原有许可条款。
+
+二、本仓库自行撰写的内容
+------------------------
+指 README.md、CONTRIBUTING.md、CHANGELOG.md、docs/ 目录下的文档、
+scripts/ 目录下的脚本、mods.json 等本仓库原创的文字与代码。
+
+这部分以 CC0 1.0 Universal（公有领域贡献）发布：可以随意使用、复制、修改、
+再分发、商用，不必署名，也不必问我们。全文见
+https://creativecommons.org/publicdomain/zero/1.0/
+
+（如果你所在法域不承认公有领域贡献，则视为在必要的范围内授予无条件的、
+不可撤销的、免许可费的许可，用途不受限制。）
+
+三、其他
+--------
+Minecraft 是 Mojang Studios / Microsoft 的商标与作品，NeoForge 是其各自的
+项目。本仓库与 Mojang、Microsoft、NeoForge 及各模组作者均无从属关系，
+也未获其背书。

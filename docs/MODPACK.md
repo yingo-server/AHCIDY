@@ -1,0 +1,43 @@
+# 整合包说明：19 个 jar 的分工
+
+- 平台：Minecraft **1.21.1** / **NeoForge** / **Java 21**
+- 清单数据：`mods.json`（19 条，逐条带 modId、版本、作者、来源链接）
+- 依赖状态：所有必需依赖均已在包内自满足，无需额外下载
+
+## 分层
+
+| 层 | 模组 | 说明 |
+|---|---|---|
+| 渲染 | Sodium、ImmediatelyFast、Dynamic FPS | 渲染管线重构、即时模式批处理、后台降帧 |
+| 逻辑 | Lithium | 游戏逻辑、AI、物理的通用优化 |
+| 内存 | FerriteCore | 方块状态/模型内存压缩 |
+| 世界生成 | Tectonic、Lithostitched（内嵌 apollib） | 极端地形与生成配置库 |
+| 科技 | AE2、Mekanism、MekanismGenerators、appmek、guideme | 仓储、能源、发电机与互通桥 |
+| 战斗 | TaCZ、Sons of Sins | 枪械射击系统与七宗罪生物 |
+| 陪伴 | Touhou Little Maid（车万女仆） | 女仆实体与基地生活 |
+| 信息 | JEI、Jade、mezz_config | 配方查询、方块信息、JEI 配置库 |
+| 交互 | Mouse Tweaks | 背包鼠标手势 |
+
+## 版本核对（相对 1.21.1 NeoForge 最新线）
+
+- 已在最新：Sodium 0.8.15、Lithium 0.15.4、FerriteCore 7.0.3、ImmediatelyFast 1.6.16、
+  Dynamic FPS 3.11.4、Mekanism 10.7.20、AE2 19.2.20、TaCZ 1.2.0-hotfix2、
+  Tectonic 3.0.28、Lithostitched 1.8.1、TLM 1.5.4、Sons of Sins 2.2.1d、JEI 19.76.1.484、guideme 21.1.22
+- 可升级：Jade 15.10.6 → 15.11.0
+
+## 已知注意点
+
+1. **apollib 版本**：Lithostitched 内嵌 apollib 1.2.0，Tectonic 内嵌 apollib 1.1.6，同 modId 双版本，
+   建议统一到 1.2.0（单独放一份 apollib 1.2.0，或替换 Tectonic 内嵌版本）。
+2. **依赖链**：JEI 依赖 mezz_config；AE2 依赖 guideme；appmek 依赖 AE2 + Mekanism；
+   MekanismGenerators 依赖 Mekanism。以上都已随包提供。
+3. **性能优化补全（规划）**：ModernFix、EntityCulling、BadOptimizations、Sodium Extra、
+   Reese's Sodium Options、More Culling、Noisiumed、C2ME(NeoForge)、Structure Layout Optimizer、
+   Particle Core、Chunky、Spark、Neruina。（全部已确认存在 1.21.1 + neoforge 版本）
+
+## 装机流程
+
+1. 安装 Java 21。
+2. 安装 NeoForge 1.21.1 客户端。
+3. 把 `mods.7z` 解压出的 19 个 jar 放进 `mods/`。
+4. 启动一次确认无依赖报错，再去处理 apollib 版本与性能补全。
