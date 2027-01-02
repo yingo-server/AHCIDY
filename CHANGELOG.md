@@ -18,7 +18,7 @@
 ### 后续
 
 - 新增可选目录 `mods-add/`：6 个可选模组（NeoCocoa、I18nUpdateMod、JourneyMap、More Mouse Tweaks、Double Doors、Connected Glass）
-- 新增 `mods-add/resources-add/`：3 个 32x 材质包 + 2 个红石材质包
+- 新增 `mods-add/resources-add/`：6 个 32x 方向材质包 + 2 个红石材质包（补上 Alacrity、Patrix 32x、Marlowww+）
 - 两个目录各自带 README、清单 JSON、SHA256SUMS 与 NOTICE
 
 ## [0.1.0] - 2027-01-01

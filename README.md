@@ -111,7 +111,7 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 整合包本体之外还留了一个可选目录 [mods-add/](mods-add/README.md)，默认不装也能开局：
 
 - 6 个模组：NeoCocoa（输入法）、I18nUpdateMod（自动汉化）、JourneyMap（旅行地图）、More Mouse Tweaks（鼠标手势强化）、Double Doors（双开门）、Connected Glass（连纹玻璃）。
-- 一个 [resources-add/](mods-add/resources-add/README.md)：3 个 32x 材质包（Faithful 32x、Prime's HD Textures、Dramatic Skys）和 2 个红石材质包（Redstone Tweaks、红石辅助）。
+- 一个 [resources-add/](mods-add/resources-add/README.md)：6 个 32x 方向材质包（Faithful 32x、Alacrity、Prime's HD Textures、Patrix 32x、Marlowww+、Dramatic Skys）和 2 个红石材质包（Redstone Tweaks、红石辅助）。
 
 每个模组干什么、装客户端还是双端、许可怎么标，都写在 `mods-add/README.md` 与 `mods-add/NOTICE.md` 里。这边不重复。
 

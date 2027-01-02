@@ -39,4 +39,4 @@ cd mods-add && sha256sum -c SHA256SUMS
 
 ## 同目录下的材质包
 
-[resources-add/](resources-add/README.md) 里放了几个 32x 材质包和一个红石材质包，同样可选。
+[resources-add/](resources-add/README.md) 里放了 6 个 32x 方向材质包和 2 个红石材质包，同样可选。

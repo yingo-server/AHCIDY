@@ -20,8 +20,11 @@
 | 文件 | 材质包 | 许可（Modrinth 标注） | 来源 |
 |---|---|---|---|
 | `Faithful 32x - 1.21.1.zip` | Faithful 32x | Faithful License | https://modrinth.com/resourcepack/faithful-32x |
+| `Alacrity.zip` | Alacrity | All Rights Reserved | https://modrinth.com/resourcepack/alacrity |
 | `Prime's HD Textures (32x).zip` | Prime's HD Textures | All Rights Reserved | https://modrinth.com/resourcepack/primes-hd-textures |
-| `Dramatic Skys Demo 1.5.3.36.6.zip` | Dramatic Skys | CC-BY-NC-SA 4.0 | https://modrinth.com/resourcepack/dramatic-skys |
+| `Patrix_1.21_32x_basic.zip` | Patrix 32x | All Rights Reserved | https://modrinth.com/resourcepack/patrix-32x |
+| `Vanilla+ 1.21.11.zip` | Marlowww+ (Vanilla+) | GPL-3.0-or-later | https://modrinth.com/resourcepack/marlowww-plus |
+| `Dramatic Skys Demo 1.5.3.36.6.zip` | Dramatic Skys | All Rights Reserved | https://modrinth.com/resourcepack/dramatic-skys |
 | `Redstone Tweaks 2.4.5.zip` | Redstone Tweaks | CC-BY-NC-SA 4.0 | https://modrinth.com/resourcepack/redstone-tweaks |
 | `红石必备材质!原版风格!1.21.5.zip` | 红石辅助 RedstoneAuxiliary | LGPL-3.0-only | https://modrinth.com/resourcepack/redstoneauxiliary |
 
