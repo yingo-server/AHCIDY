@@ -1,0 +1,28 @@
+{
+  "note": "default 档及以上统一叠的两个模组：MuoniumPlayer（随仓库分发，非 Modrinth 条目）+ CustomSkinLoader（万用皮肤补丁，Modrinth）。",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "mods": [
+    {
+      "name": "MuoniumPlayer",
+      "slug": "muonium",
+      "version": "3.2.8",
+      "file": "MuoniumPlayer-1.21.1-neoforge-3.2.8.jar",
+      "localFile": true,
+      "side": "client-only",
+      "desktopOnly": true,
+      "role": "音乐播放器客户端：网易云/QQ/酷狗/B站/汽水/YouTube Music/Spotify 等音源、逐字歌词、灵动岛",
+      "license": "Apache-2.0",
+      "url": "https://github.com/zihe114514/MuoniumPlayer-multiversion"
+    },
+    {
+      "name": "CustomSkinLoader",
+      "slug": "customskinloader",
+      "version": "15.2-Universal",
+      "side": "client-only",
+      "role": "万用皮肤补丁：离线/第三方账号也能加载并显示皮肤，支持多皮肤站",
+      "license": "GPL-3.0-only",
+      "url": "https://modrinth.com/mod/customskinloader"
+    }
+  ]
+}

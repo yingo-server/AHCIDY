@@ -17,6 +17,10 @@
 
 ### 后续
 
+- 新增 ultra 档（仅 PC）：full + 音效/视觉 10 项（Sound Physics、MAtmos+tct-core、TaCZ 音效重制、Iris、Distant Horizons、Continuity、ETF、EMF、3D Skin Layers）
+- default 及以上新增 ext 两个：MuoniumPlayer（本地 jar，desktopOnly）+ CustomSkinLoader 万用皮肤补丁
+- 发行包 10 → 12 个；base 不分平台、ultra 仅 pc
+
 - base 只含玩法 + 全部性能优化，零体验优化，且不分平台（只出 online/offline）
 - default / full 分 pc / mobile；mobile 剔除 NeoCocoa、Spark、Observable
 - 命名统一 `AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`，共 10 个包

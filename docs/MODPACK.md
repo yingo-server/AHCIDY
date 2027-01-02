@@ -40,11 +40,15 @@
 
 ## 发行版组成（editions.json）
 
-| 档位 | 玩法 | 性能（基础 5 + perf 28） | 体验优化（JEI/Jade/MouseTweaks） | mods-add | 材质包 | 项数 |
-|---|---|---|---|---|---|---|
-| base | 有 | 有 | 无 | 无 | 无 | 43 |
-| default | 有 | 有 | 有 | 无 | 无 | 47 |
-| full | 有 | 有 | 有 | 有 | 有 | 64（手机 63） |
+| 档位 | 玩法 | 性能 | 体验优化 | ext（Muonium+CSL） | mods-add | 材质包 | ultra 音效/视觉 | 项数 |
+|---|---|---|---|---|---|---|---|---|
+| base | 有 | 有 | 无 | 无 | 无 | 无 | 无 | 43 |
+| default | 有 | 有 | 有 | 有 | 无 | 无 | 无 | 49（手机 47） |
+| full | 有 | 有 | 有 | 有 | 有 | 有 | 无 | 66（手机 63） |
+| ultra（仅 PC） | 有 | 有 | 有 | 有 | 有 | 有 | 有（10 项） | 76 |
+
+- ext = `ext-mods.json`：MuoniumPlayer（本地 mods-ext/，desktopOnly）+ CustomSkinLoader（万用皮肤补丁）。
+- ultra 音效/视觉 = `ultra-mods.json`：Sound Physics Remastered、MAtmos 8.0 + tct-core、TaCZ Sound Overhaul、Iris、Distant Horizons、Continuity: NeoForged、ETF、EMF、3D Skin Layers。
 
 - 文件命名：`AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`（10 个包；base 不分平台，default/full 分 pc/mobile）。
 - mobile 剔除 NeoCocoa、Spark、Observable。

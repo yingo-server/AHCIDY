@@ -20,11 +20,15 @@ ZalithLauncher 2.9.3 + MobileGlues，Java 21）跑「旧全可选包」（= 现�
 
 | 档位 | 组成 | 项数 | 平台 |
 |---|---|---|---|
-| base | 玩法 10 + 基础性能 5 + 性能补全 28（不含 Spark/Observable 时 26） | 43 | 不分平台 |
-| default | base + 体验优化 4（JEI、MezzConfig、Jade、MouseTweaks） | 47（手机 45） | pc / mobile |
-| full | default + mods-add 10 + 材质包 8 | 64（手机 61） | pc / mobile |
+| base | 玩法 10 + 基础性能 5 + 性能补全 28 | 43 | 不分平台 |
+| default | base + 体验优化 4 + ext 2（MuoniumPlayer、万用皮肤补丁） | 49（手机 47） | pc / mobile |
+| full | default + mods-add 10 + 材质包 8 | 66（手机 63） | pc / mobile |
+| ultra | full + 音效/视觉 10 | 76 | 仅 pc |
 
-mobile 变体统一剔除：NeoCocoa（`desktopOnly`，安卓会崩）+ Spark + Observable（桌面剖析工具）。
+mobile 变体统一剔除：NeoCocoa（`desktopOnly`）、Spark、Observable（桌面剖析）、MuoniumPlayer（Windows 原生库 + AWT）。
+
+**ultra 档要求更高**：Iris 光影 + Distant Horizons 远景 + 32x 材质包叠加，建议 PC 用 i5-13600K / R7 7800X3D + RTX 4060 Ti / RX 7700 XT + 32 GB 内存（分配 10 GB）；
+只开光影不开 DH 时 i5-13400F + RTX 3060 / RX 6650 XT 也能玩。
 
 ## Android（ZalithLauncher / Pojav 一类）
 

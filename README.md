@@ -117,33 +117,31 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
 
-## 发行包（Modrinth 格式，10 个包）喵
+## 发行包（Modrinth 格式，12 个包）喵
 
-命名统一成一条平行后缀，记三段就行：
+命名一条平行后缀：
 
 ```
 AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack
-档位: base | default | full
-平台: 只有 default / full 有，取 pc 或 mobile；base 不分平台
+档位: base | default | full | ultra
+平台: base 不分平台；default/full 有 pc/mobile；ultra 只有 pc
 获取: online | offline
 ```
 
-三档组成（由 [editions.json](editions.json) 定死）：
+| 档位 | 组成 | 项数 |
+|---|---|---|
+| **base** | 玩法 10（服务端要求的）+ 基础性能 5 + 性能补全 28。零体验优化 | 43 |
+| **default** | base + 体验优化 4（JEI、MezzConfig、Jade、MouseTweaks）+ **MuoniumPlayer** + **CustomSkinLoader（万用皮肤补丁）** | 49（手机 47） |
+| **full** | default + mods-add 10（6 可选模组 + 4 依赖库）+ 8 个材质包 | 66（手机 63） |
+| **ultra**（仅 PC） | full + 音效与视觉增强 10：Sound Physics Remastered、MAtmos 环境音（+ tct-core）、TaCZ 音效重制、Iris 光影、Distant Horizons、Continuity 连接材质、ETF、EMF、3D Skin Layers | 76 |
 
-| 档位 | 组成 | 项数 | 平台 |
-|---|---|---|---|
-| **base** | 玩法 10 个（服务端要求那批）+ 基础性能 5 个 + 性能补全 28 个。**零体验优化**，性能至上 | 43 | 不分平台 |
-| **default** | base + 体验优化 4 个（JEI、MezzConfig、Jade、MouseTweaks） | 47（手机 45） | pc / mobile |
-| **full** | default + mods-add 10 个（6 可选模组 + 4 依赖库）+ 6 个 32x 方向材质包 + 2 个红石材质包 | 64（手机 61） | pc / mobile |
+共 12 个文件：`AHCIDY-base-online/offline`、`AHCIDY-default-pc/mobile-online/offline`、
+`AHCIDY-full-pc/mobile-online/offline`、`AHCIDY-ultra-pc-online/offline`。
 
-十个文件：`AHCIDY-base-online-0.1.0.mrpack`、`AHCIDY-base-offline-0.1.0.mrpack`，
-加上 `default` / `full` × `pc` / `mobile` × `online` / `offline` 各四个（`AHCIDY-full-mobile-offline-0.1.0.mrpack` 这类）。
+- `mobile` 剔除：NeoCocoa（安卓崩）、Spark、Observable（桌面剖析）、MuoniumPlayer（Windows 原生库 + AWT）。
+- `online` 只写 Modrinth 直链与哈希；`offline` 的 `files` 为空，文件全在 `overrides/`（MuoniumPlayer 也随包带）。
 
-- `mobile` 统一剔除 NeoCocoa（安卓会崩）+ Spark、Observable（桌面剖析工具）。
-- `online` 只写 Modrinth 直链和哈希，`offline` 的 `files` 为空、全塞 `overrides/`。
-
-配置要求见 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)：实测只有一条——天玑 7025 + 8 GB 跑 full 是 44 FPS
-（小地图最吃帧），base / default 去掉地图后估算 50–60；PC 侧给的是 Intel/AMD 的 CPU 与 NVIDIA/AMD 显卡档位喵。
+配置要求见 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)喵。
 
 ## 怎么装喵
 
@@ -222,7 +220,7 @@ cd mods && sha256sum -c SHA256SUMS
 
 `mods/` 里的 19 个 jar 是第三方作品，著作权和许可完全归各自的作者和团队所有。本仓库不主张其中任何权利，也不对其再许可。仓库只是把这些文件原样放在一起，图个安装和备份方便：没改过，没重新编译，没去掉任何版权声明，哈希记在 `mods/SHA256SUMS`，每个模组的许可逐条列在 [mods/NOTICE.md](mods/NOTICE.md) 喵。其中 Jade 是 CC-BY-NC-SA 4.0，TaCZ 是 GPL3 和 CC BY-NC-ND 4.0 混着，Sodium 是 Polyform Shield 1.0.0，这几条对再分发和修改都有限制，要用就照原条款来。哪位作者不希望自己的模组出现在这里，说一声，人家立刻删掉喵。
 
-`mods-add/` 里的 6 个可选模组、4 个依赖库与 8 个材质包同样是第三方作品，许可逐条在 [mods-add/NOTICE.md](mods-add/NOTICE.md)；`assets/icons/` 里的图标来自各模组在 Modrinth 的官方项目页，版权归作者，只用来做索引，说明在 [assets/icons/NOTICE.md](assets/icons/NOTICE.md)。
+`mods-add/` 里的 6 个可选模组、4 个依赖库与 8 个材质包、`mods-ext/` 的 MuoniumPlayer，以及 `ultra-mods.json` 里的 10 个音效/视觉模组，同样是第三方作品，许可逐条在 [mods-add/NOTICE.md](mods-add/NOTICE.md)；`assets/icons/` 里的图标来自各模组在 Modrinth 的官方项目页，版权归作者，只用来做索引，说明在 [assets/icons/NOTICE.md](assets/icons/NOTICE.md)。
 
 本仓库自己写的部分，也就是 README、docs/、CONTRIBUTING.md、CHANGELOG.md、scripts/、mods.json、perf-mods.json、`assets/banner.svg`，以 CC0 1.0 发布，随便用、随便改、随便商用，不用署名也不用问喵。
 

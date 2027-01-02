@@ -65,14 +65,16 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, re, zipfile
           files = sorted(pathlib.Path("dist").glob("AHCIDY-*.mrpack"))
-          pat = re.compile(r"^AHCIDY-(base|default|full)(?:-(pc|mobile))?-(online|offline)-(\d+\.\d+\.\d+)\.mrpack$")
-          assert len(files) == 10, [p.name for p in files]
+          pat = re.compile(r"^AHCIDY-(base|default|full|ultra)(?:-(pc|mobile))?-(online|offline)-(\d+\.\d+\.\d+)\.mrpack$")
+          assert len(files) == 12, [p.name for p in files]
           for p in files:
               m = pat.match(p.name)
               assert m, f"命名不合规: {p.name}"
               tier, platform, mode, ver = m.groups()
               if tier == "base":
                   assert platform is None, f"base 档不应带平台段: {p.name}"
+              elif tier == "ultra":
+                  assert platform == "pc", f"ultra 只允许 pc: {p.name}"
               else:
                   assert platform in ("pc", "mobile"), f"default/full 档必须带 pc/mobile: {p.name}"
               with zipfile.ZipFile(p) as z:
@@ -97,15 +99,25 @@ jobs:
                       assert not any("journeymap" in n.lower() for n in names), p.name
                   else:
                       assert has_qol or mode == "online", f"{tier} 档应含体验优化: {p.name}"
-                  if tier == "full" and mode == "offline":
+                  if tier in ("full", "ultra") and mode == "offline":
                       assert len(packs) == 8, len(packs)
-                  if tier != "full":
+                  if tier in ("base", "default"):
                       assert not any("journeymap" in n.lower() for n in names), f"{tier} 档不应含 mods-add: {p.name}"
+                  if tier == "base":
+                      assert not any(("muonium" in n.lower() or "customskinloader" in n.lower()) for n in names), f"base 档不应含 ext 模组: {p.name}"
+                  else:
+                      assert any("customskinloader" in n.lower() for n in entries), f"{tier} 档应含万用皮肤补丁: {p.name}"
+                  if tier == "ultra":
+                      assert any("iris" in n.lower() for n in entries), f"ultra 档应含视觉增强: {p.name}"
+                      assert any("soundphysics" in n.lower() or "sound-physics" in n.lower() for n in entries), f"ultra 档应含音效模组: {p.name}"
+                  if tier != "full" and tier != "ultra":
+                      pass
                   if platform == "mobile":
                       assert not any("neococoa" in n.lower() for n in names), f"手机版不应含 NeoCocoa: {p.name}"
+                      assert not any("muonium" in n.lower() for n in names), f"手机版不应含 MuoniumPlayer: {p.name}"
                       assert not any("spark-" in n.lower() or "observable-" in n.lower() for n in entries), f"手机版不应含 Spark/Observable: {p.name}"
                   print(f"{p.name:<44} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} jars={len(jars)} packs={len(packs)}")
-          print("mrpack sanity OK (10 packages)")
+          print("mrpack sanity OK (12 packages)")
           PY
           cat dist/SHA256SUMS.txt
 

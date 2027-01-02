@@ -43,7 +43,19 @@ def main() -> int:
             assert p.get(key), f"resources-add {p.get('slug')} 缺 {key}"
         assert (ROOT / "mods-add" / "resources-add" / p["file"]).exists(), f"缺文件 {p['file']}"
 
-    for d in ("mods", "mods-add", "mods-add/resources-add"):
+    ext = json.loads((ROOT / "ext-mods.json").read_text(encoding="utf-8"))
+    for m in ext["mods"]:
+        for key in ("name", "slug", "version", "side", "role"):
+            assert m.get(key), f"ext-mods {m} 缺 {key}"
+        if m.get("localFile"):
+            assert (ROOT / "mods-ext" / m["file"]).exists(), f"缺文件 mods-ext/{m['file']}"
+    ultra = json.loads((ROOT / "ultra-mods.json").read_text(encoding="utf-8"))
+    assert len(ultra["mods"]) == 10, len(ultra["mods"])
+    for m in ultra["mods"]:
+        for key in ("name", "slug", "version", "side", "role"):
+            assert m.get(key), f"ultra-mods {m} 缺 {key}"
+
+    for d in ("mods", "mods-add", "mods-add/resources-add", "mods-ext"):
         assert (ROOT / d / "SHA256SUMS").exists(), f"缺 {d}/SHA256SUMS"
 
     ed = json.loads((ROOT / "editions.json").read_text(encoding="utf-8"))
@@ -54,11 +66,14 @@ def main() -> int:
     for ename, cfg in ed["editions"].items():
         for gname in cfg["groups"]:
             assert gname in ed["groups"], f"{ename} 引用了未知分组 {gname}"
-    assert set(ed["editions"]) == {"base", "default", "full"}, list(ed["editions"])
+    assert set(ed["editions"]) == {"base", "default", "full", "ultra"}, list(ed["editions"])
     assert set(ed["variants"]) == {"any", "pc", "mobile"}, list(ed["variants"])
     by = {name: ed["editions"][name]["variants"] for name in ed["editions"]}
     assert by["base"] == ["any"], f"base 不应分平台: {by['base']}"
     assert by["default"] == ["pc", "mobile"] and by["full"] == ["pc", "mobile"], by
+    assert by["ultra"] == ["pc"], f"ultra 仅 PC: {by['ultra']}"
+    assert ed["editions"]["base"]["extMods"] is False, "base 不应含 ext 模组"
+    assert ed["editions"]["default"]["extMods"] is True and ed["editions"]["default"]["modsAdd"] is False
     # 三档递进关系：base 无 qol/modsAdd；default 有 qol 无 modsAdd；full 全有
     assert "qol" not in ed["editions"]["base"]["groups"], "base 档不应包含 qol 组"
     assert ed["editions"]["base"]["modsAdd"] is False, "base 档不应包含 mods-add"

@@ -127,6 +127,38 @@ def load_entries() -> dict[str, dict]:
             "desktopOnly": bool(m.get("desktopOnly")),
         }
 
+    # ext-mods.json：default 及以上统一叠的（MuoniumPlayer 本地文件 + CustomSkinLoader）
+    for m in json.loads((ROOT / "ext-mods.json").read_text(encoding="utf-8"))["mods"]:
+        if m.get("localFile"):
+            local = ROOT / "mods-ext" / m["file"]
+            body = local.read_bytes()
+            entries["ext:" + m["slug"]] = {
+                "group": "ext", "dir": "mods", "name": m["name"], "slug": m["slug"],
+                "version": m["version"], "file": m["file"], "repoPath": "mods-ext/" + m["file"],
+                "size": len(body), "sha1": hashlib.sha1(body).hexdigest(),
+                "sha512": hashlib.sha512(body).hexdigest(), "url": None, "bundled": True,
+                "side": m.get("side", "client-only"), "desktopOnly": bool(m.get("desktopOnly")),
+            }
+        else:
+            info = resolve(m["slug"], m["version"], "mod")
+            entries["ext:" + m["slug"]] = {
+                "group": "ext", "dir": "mods", "name": m["name"], "slug": m["slug"],
+                "version": info["version"], "file": info["file"], "repoPath": None,
+                "size": info["size"], "sha1": info["sha1"], "sha512": info["sha512"],
+                "url": info["url"], "side": m.get("side", "client-only"),
+                "desktopOnly": bool(m.get("desktopOnly")),
+            }
+
+    # ultra-mods.json：ultra 档（仅 PC）的音效与视觉增强
+    for m in json.loads((ROOT / "ultra-mods.json").read_text(encoding="utf-8"))["mods"]:
+        info = resolve(m["slug"], m["version"], "mod")
+        entries["ultra:" + m["slug"]] = {
+            "group": "ultra", "dir": "mods", "name": m["name"], "slug": m["slug"],
+            "version": info["version"], "file": info["file"], "repoPath": None,
+            "size": info["size"], "sha1": info["sha1"], "sha512": info["sha512"],
+            "url": info["url"], "side": m.get("side", "client-only"), "desktopOnly": False,
+        }
+
     for p in json.loads((ROOT / "mods-add" / "resources-add" / "resources-add.json").read_text(encoding="utf-8"))["packs"]:
         info = resolve(p["slug"], p["version"], "pack")
         entries["pack:" + p["slug"]] = {
@@ -160,7 +192,7 @@ def env_of(side: str) -> dict:
     return {"client": "required", "server": "required"}
 
 
-ED_NAMES = {"base": "基础版", "default": "标准版", "full": "完整版"}
+ED_NAMES = {"base": "基础版", "default": "标准版", "full": "完整版", "ultra": "极限版"}
 
 
 def readme_text(edition: str, variant: str, online: bool) -> str:
@@ -263,6 +295,10 @@ def main() -> int:
         keys = [f"mod:{mid}" for g in cfg["groups"] for mid in editions["groups"][g]["modIds"]]
         if cfg.get("perfMods"):
             keys += [k for k in entries if k.startswith("perf:")]
+        if cfg.get("extMods"):
+            keys += [k for k in entries if k.startswith("ext:")]
+        if cfg.get("ultraMods"):
+            keys += [k for k in entries if k.startswith("ultra:")]
         if cfg.get("modsAdd"):
             keys += [k for k in entries if k.startswith("addon:")]
         if cfg.get("resourcePacks"):
