@@ -1,0 +1,48 @@
+name: jre
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 1 * *"   # 每月 1 号 UTC 04:00 刷新一次
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jre
+  cancel-in-progress: true
+
+jobs:
+  fetch-jre:
+    name: 拉取 Windows JRE MSI 到 jre/
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 拉取并写 jre/
+        run: python3 scripts/fetch_jre.py
+
+      - name: 展示结果
+        run: |
+          ls -lh jre/
+          cat jre/SHA256SUMS
+
+      - name: 有变化就提交并推回 main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jre
+          if git diff --cached --quiet; then
+            echo "jre/ 无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(jre): 更新 Windows JRE 安装包（CI）"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
+          echo "已推送"
