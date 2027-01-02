@@ -1,0 +1,58 @@
+{
+  "note": "可选材质包，放进 resourcepacks/ 后在游戏设置里启用。",
+  "minecraft": "1.21.1",
+  "type": "resourcepack",
+  "optional": true,
+  "packs": [
+    {
+      "name": "Faithful 32x",
+      "slug": "faithful-32x",
+      "version": "1.21.1-june-2026",
+      "file": "Faithful 32x - 1.21.1.zip",
+      "sizeMB": 10.52,
+      "role": "Faithful 32x：原版画风的 2 倍分辨率，最稳的 32x 选择",
+      "license": "LicenseRef-Faithful-License",
+      "url": "https://modrinth.com/resourcepack/faithful-32x"
+    },
+    {
+      "name": "Prime's HD Textures FREE [32x]",
+      "slug": "primes-hd-textures",
+      "version": "37",
+      "file": "Prime's HD Textures (32x).zip",
+      "sizeMB": 20.18,
+      "role": "Prime's HD Textures 32x：更细的原版重绘，带 PBR 支持（没有光影也能用）",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "url": "https://modrinth.com/resourcepack/primes-hd-textures"
+    },
+    {
+      "name": "Redstone Tweaks",
+      "slug": "redstone-tweaks",
+      "version": "2.4.5",
+      "file": "Redstone Tweaks 2.4.5.zip",
+      "sizeMB": 0.94,
+      "role": "Redstone Tweaks 2.4.5：红石粉、中继器、比较器的状态一目了然，红石党必备",
+      "license": "CC-BY-NC-SA-4.0",
+      "url": "https://modrinth.com/resourcepack/redstone-tweaks"
+    },
+    {
+      "name": "红石辅助RedstoneAuxiliary",
+      "slug": "redstoneauxiliary",
+      "version": "1.21.5-2.0",
+      "file": "红石必备材质!原版风格!1.21.5.zip",
+      "sizeMB": 0.12,
+      "role": "红石辅助 RedstoneAuxiliary：不改原版风格，只在红石元件上加方向/状态提示",
+      "license": "LGPL-3.0-only",
+      "url": "https://modrinth.com/resourcepack/redstoneauxiliary"
+    },
+    {
+      "name": "Dramatic Skys",
+      "slug": "dramatic-skys",
+      "version": "1.5.3.36.6",
+      "file": "Dramatic Skys Demo 1.5.3.36.6.zip",
+      "sizeMB": 13.27,
+      "role": "Dramatic Skys：32x 的天空与云层，暮年氛围的主要来源",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "url": "https://modrinth.com/resourcepack/dramatic-skys"
+    }
+  ]
+}

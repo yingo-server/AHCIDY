@@ -1,0 +1,81 @@
+{
+  "note": "可选扩展模组，放进 mods/ 才生效，不装不影响整合包本体。",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "java": "21",
+  "optional": true,
+  "mods": [
+    {
+      "name": "More Mouse Tweaks",
+      "slug": "moremousetweaks",
+      "version": "1.1.1+1.21.1",
+      "file": "moremousetweaks-neoforge-1.1.1+1.21.1.jar",
+      "sizeMB": 0.11,
+      "side": "client-only",
+      "role": "鼠标手势强化",
+      "desc": "补上 MouseTweaks 没有的鼠标操作（滚轮整组搬运、Shift 拖拽等，功能来自 MouseWheelie）",
+      "license": "Apache-2.0",
+      "url": "https://modrinth.com/mod/moremousetweaks"
+    },
+    {
+      "name": "NeoCocoa",
+      "slug": "neococoa",
+      "version": "1.0.1-1.21.1",
+      "file": "neococoa-neoforge-1.0.1-1.21.1.jar",
+      "sizeMB": 0.11,
+      "side": "client-only",
+      "role": "输入法支持",
+      "desc": "游戏内聊天框/搜索框可以直接用系统输入法打中文、日文、韩文，不用再翻出去打字",
+      "license": "LicenseRef-MMPL-1.0.1",
+      "url": "https://modrinth.com/mod/neococoa"
+    },
+    {
+      "name": "I18nUpdateMod",
+      "slug": "i18nupdatemod",
+      "version": "3.8.0+forge",
+      "file": "I18nUpdateMod-3.8.0-all.jar",
+      "sizeMB": 0.18,
+      "side": "client-only",
+      "role": "i18n 自动汉化",
+      "desc": "自动下载并加载 CFPA 的简体中文语言包，模组界面跟着一起变中文",
+      "license": "AGPL-3.0-only",
+      "url": "https://modrinth.com/mod/i18nupdatemod"
+    },
+    {
+      "name": "JourneyMap",
+      "slug": "journeymap",
+      "version": "1.21.1-6.0.12+neoforge",
+      "file": "journeymap-neoforge-1.21.1-6.0.12.jar",
+      "sizeMB": 4.14,
+      "side": "client-only",
+      "role": "旅行地图",
+      "desc": "实时地图：走过的地方自动画出来，带路径点、死亡点、地形高度，还能开浏览器网页地图",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "url": "https://modrinth.com/mod/journeymap"
+    },
+    {
+      "name": "Double Doors",
+      "slug": "double-doors",
+      "version": "1.21.1-7.7-fabric+forge+neo",
+      "file": "doubledoors-1.21.1-7.7.jar",
+      "sizeMB": 0.06,
+      "side": "both",
+      "role": "双开门",
+      "desc": "同款的两扇门、活板门、栅栏门一次全开全关，不用来回点",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "url": "https://modrinth.com/mod/double-doors"
+    },
+    {
+      "name": "Connected Glass",
+      "slug": "connected-glass",
+      "version": "1.1.15-neoforge-mc1.21",
+      "file": "connectedglass-1.1.15-neoforge-mc1.21.jar",
+      "sizeMB": 0.79,
+      "side": "both",
+      "role": "连纹玻璃",
+      "desc": "新增一批会互相拼缝的玻璃方块，摆成一片时纹路是连着的",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "url": "https://modrinth.com/mod/connected-glass"
+    }
+  ]
+}

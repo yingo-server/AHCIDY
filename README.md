@@ -106,11 +106,20 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 其中 EntityCulling、Sodium Extra、Reese's Sodium Options、More Culling、Particle Core、LightLoad 是纯客户端，装在专用服务端会在 prelaunch 阶段崩。具体怎么调，看 [docs/MODPACK.md](docs/MODPACK.md) 里那份分层说明；实测数据欢迎往 issue 里贴，帧数和 TPS 各是多少、开没开光影、显卡型号，写这些就够用。哪一条在你机器上是负优化，也是有效结论，我们会记进去。
 
+## 可选扩展：mods-add
+
+整合包本体之外还留了一个可选目录 [mods-add/](mods-add/README.md)，默认不装也能开局：
+
+- 6 个模组：NeoCocoa（输入法）、I18nUpdateMod（自动汉化）、JourneyMap（旅行地图）、More Mouse Tweaks（鼠标手势强化）、Double Doors（双开门）、Connected Glass（连纹玻璃）。
+- 一个 [resources-add/](mods-add/resources-add/README.md)：3 个 32x 材质包（Faithful 32x、Prime's HD Textures、Dramatic Skys）和 2 个红石材质包（Redstone Tweaks、红石辅助）。
+
+每个模组干什么、装客户端还是双端、许可怎么标，都写在 `mods-add/README.md` 与 `mods-add/NOTICE.md` 里。这边不重复。
+
 ## 怎么装
 
 1. 装 Java 21。
 2. 装 NeoForge 1.21.1（21.1.x）客户端。
-3. 把这个仓库 `mods/` 里的 19 个 jar 放进你的 `.minecraft/mods/`。别用 `mods.7z` 里的旧版本，仓库这份是最新的。
+3. 把这个仓库 `mods/` 里的 19 个 jar 放进你的 `.minecraft/mods/`。别用 `mods.7z` 里的旧版本，仓库这份是最新的。想要输入法、地图、双开门这类顺手的扩展，再从 [mods-add/](mods-add/README.md) 里挑几个加进去。
 4. 想要性能补全，再跑一遍上面的 `fetch_perf_mods.py`。
 5. 启动。看到主菜单就说明依赖没问题，有崩溃把 `logs/latest.log` 贴到 issue。
 

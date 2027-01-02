@@ -42,6 +42,17 @@ jobs:
           test -f mods/SHA256SUMS
           (cd mods && sha256sum --check --quiet SHA256SUMS)
           echo "mods/: $(ls mods/*.jar | wc -l) jars, checksums OK"
+          (cd mods-add && sha256sum --check --quiet SHA256SUMS)
+          echo "mods-add/: $(ls mods-add/*.jar | wc -l) jars, checksums OK"
+          (cd mods-add/resources-add && sha256sum --check --quiet SHA256SUMS)
+          echo "mods-add/resources-add/: $(ls mods-add/resources-add/*.zip | wc -l) packs, checksums OK"
+          python3 - <<'PY'
+          import pathlib, zipfile
+          for p in list(pathlib.Path("mods-add").glob("*.jar")) + list(pathlib.Path("mods-add/resources-add").glob("*.zip")):
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None, f"corrupt zip: {p}"
+          print("zip integrity OK")
+          PY
 
       - name: Validate manifests
         run: python3 scripts/check_manifests.py

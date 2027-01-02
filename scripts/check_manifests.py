@@ -29,9 +29,27 @@ def main() -> int:
             assert m.get(key), f"{m} 缺 {key}"
         assert m["side"] in ("both", "client-only", "auto"), m["side"]
 
+    add = json.loads((ROOT / "mods-add" / "mods-add.json").read_text(encoding="utf-8"))
+    assert add["optional"] is True and add["loader"] == "neoforge" and add["minecraft"] == "1.21.1"
+    for m in add["mods"]:
+        for key in ("name", "slug", "version", "file", "role", "side", "license"):
+            assert m.get(key), f"mods-add {m.get('slug')} 缺 {key}"
+        assert (ROOT / "mods-add" / m["file"]).exists(), f"缺文件 mods-add/{m['file']}"
+
+    packs = json.loads((ROOT / "mods-add" / "resources-add" / "resources-add.json").read_text(encoding="utf-8"))
+    assert packs["optional"] is True and packs["type"] == "resourcepack"
+    for p in packs["packs"]:
+        for key in ("name", "slug", "version", "file", "role", "license"):
+            assert p.get(key), f"resources-add {p.get('slug')} 缺 {key}"
+        assert (ROOT / "mods-add" / "resources-add" / p["file"]).exists(), f"缺文件 {p['file']}"
+
+    for d in ("mods", "mods-add", "mods-add/resources-add"):
+        assert (ROOT / d / "SHA256SUMS").exists(), f"缺 {d}/SHA256SUMS"
+
     assert (ROOT / "mods" / "NOTICE.md").exists(), "缺 mods/NOTICE.md"
     assert (ROOT / "mods" / "SHA256SUMS").exists(), "缺 mods/SHA256SUMS"
-    print(f"mods.json OK: {len(ids)}；perf-mods.json OK: {len(slugs)}")
+    print(f"mods.json OK: {len(ids)}；perf-mods.json OK: {len(slugs)}；"
+          f"mods-add OK: {len(add['mods'])}；resources-add OK: {len(packs['packs'])}")
     return 0
 
 
