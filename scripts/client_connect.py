@@ -69,7 +69,7 @@ def main() -> int:
                "token": "0", "gameDirectory": str(mc),
                "launcherName": "AHCIDY-CI", "launcherVersion": "1.0"}
     cmd = mll.command.get_minecraft_command(version_id, str(mc), options)
-    cmd += ["--quickPlayMultiplayer", f"{host}:{port}"]
+    cmd += ["--quickPlayMultiplayer", f"{host}:{port}", "--quickPlayPath", str(mc / "quickplay.log")]
 
     env = os.environ.copy()
     env.update({"LIBGL_ALWAYS_SOFTWARE": "1", "GALLIUM_DRIVER": "llvmpipe",
@@ -161,16 +161,40 @@ def main() -> int:
             continue
         break
 
+    msg = args.message or args.message_template.replace("{edition}", args.edition).replace(
+        "{menu}", f"{t_menu:.1f}" if t_menu else "?")
     joined_early = t_join is not None
     print("== 等待进服" if joined_early else "== 到菜单后没自动连服，尝试鼠标点进去", flush=True)
     if joined_early:
         time.sleep(args.join_wait)
+    else:
+        # 没自动连服：鼠标点进去（GUI 缩放 3 → 逻辑 426x240，屏幕 1280x720）
+        def shot(name: str) -> None:
+            subprocess.run(["sh", "-c", f"import -display {display} -window root {name} 2>/dev/null || true"], env=env, check=False)
+        xdo("mousemove", "640", "426", "click", "1")     # 主菜单「多人游戏」
+        time.sleep(3)
+        shot("step-multiplayer.png")
+        xdo("mousemove", "500", "200", "click", "1", "click", "1")   # 服务器列表第一行
+        time.sleep(3)
+        shot("step-serverlist.png")
+        xdo("mousemove", "950", "620", "click", "1")       # 「加入服务器」
+        time.sleep(12)
+        shot("step-joined.png")
+        time.sleep(10)
 
     def xdo(*a: str) -> subprocess.CompletedProcess:
         return subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True)
 
-    wids = xdo("search", "--onlyvisible", "--name", "Minecraft").stdout.split()
-    wid = wids[0] if wids else None
+    wid = None
+    for q in (("search", "--onlyvisible", "--class", "Minecraft"),
+              ("search", "--onlyvisible", "--name", "Minecraft"),
+              ("search", "--class", "Minecraft"),
+              ("search", "--name", "Minecraft")):
+        r = xdo(*q).stdout.split()
+        if r:
+            wid = r[0]
+            break
+    print("  xdotool windows:", xdo("search", "--onlyvisible", "--name", "").stdout.split()[:8], "picked:", wid, flush=True)
     sent = False
     if wid:
         xdo("windowfocus", "--sync", wid)
