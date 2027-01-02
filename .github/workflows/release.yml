@@ -118,8 +118,9 @@ jobs:
                   assert "overrides/config/battlemusic-client.toml" in names, f"缺少 battlemusic 配置: {p.name}"
                   assert "overrides/resourcepacks/AHCIDY-BattleMusic.zip" in names, f"缺少自定义音乐包: {p.name}"
                   if platform == "mobile":
+                      assert any("muonium" in n.lower() for n in entries), f"手机版应含 MuoniumPlayer: {p.name}"
+                  if platform == "mobile":
                       assert not any("neococoa" in n.lower() for n in names), f"手机版不应含 NeoCocoa: {p.name}"
-                      assert not any("muonium" in n.lower() for n in names), f"手机版不应含 MuoniumPlayer: {p.name}"
                       assert not any("spark-" in n.lower() or "observable-" in n.lower() for n in entries), f"手机版不应含 Spark/Observable: {p.name}"
                   print(f"{p.name:<44} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} jars={len(jars)} packs={len(packs)}")
           print("mrpack sanity OK (12 packages)")
