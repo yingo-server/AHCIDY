@@ -30,6 +30,24 @@ BAD_MARK = ("Error loading mods", "ModLoadingException", "Failed to wait for fut
             "FATAL")
 
 
+def write_servers_dat(path: pathlib.Path, name: str, addr: str) -> None:
+    """写一个最小的 servers.dat（NBT + gzip），让服务器列表里有一条可点的记录。"""
+    import gzip, struct
+
+    def s(x: str) -> bytes:
+        b = x.encode("utf-8")
+        return struct.pack(">H", len(b)) + b
+
+    out = bytearray()
+    out += b"\x0a" + b"\x00\x00"                 # TAG_Compound root, ""
+    out += b"\x09" + s("servers") + b"\x0a" + struct.pack(">i", 1)  # TAG_List<Compound> x1
+    out += b"\x08" + s("ip") + s(addr)
+    out += b"\x08" + s("name") + s(name)
+    out += b"\x00"                                  # end of entry compound
+    out += b"\x00"                                  # end of root
+    path.write_bytes(gzip.compress(bytes(out)))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mc-dir", default="/tmp/mcclient")
@@ -64,6 +82,8 @@ def main() -> int:
         shutil.rmtree(mods)
     shutil.copytree(args.mods_dir, mods)
     print("mods:", len(list(mods.glob("*.jar"))), flush=True)
+
+    write_servers_dat(mc / "servers.dat", "AHCIDY", f"{host}:{port}")
 
     options = {"username": "AHCIDYBot", "uuid": "00000000000000000000000000000000",
                "token": "0", "gameDirectory": str(mc),
