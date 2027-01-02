@@ -1,0 +1,18 @@
+# AHCIDY 预设：七宗罪（sons_of_sins）全部敌人 + 默认战斗曲都用 wind_rider（Wind Rider - Light Grasper）
+# 曲目由资源包 AHCIDY-BattleMusic.zip 注册为 battlemusic:wind_rider
+entities_songs = [
+    "sons_of_sins:devourer;battlemusic:wind_rider;3",
+    "sons_of_sins:gulber;battlemusic:wind_rider;3",
+    "sons_of_sins:guzzler;battlemusic:wind_rider;3",
+    "sons_of_sins:prowler;battlemusic:wind_rider;3",
+    "sons_of_sins:butcher;battlemusic:wind_rider;3",
+    "sons_of_sins:blud;battlemusic:wind_rider;3",
+    "sons_of_sins:wistiver;battlemusic:wind_rider;3",
+    "sons_of_sins:grub;battlemusic:wind_rider;3",
+    "sons_of_sins:nibbler;battlemusic:wind_rider;3",
+    "sons_of_sins:ether_ghost;battlemusic:wind_rider;3",
+    "sons_of_sins:ditched;battlemusic:wind_rider;3",
+    "sons_of_sins:kelvin;battlemusic:wind_rider;3",
+    "sons_of_sins:walking_bed;battlemusic:wind_rider;3",
+]
+default_song = "battlemusic:wind_rider"
