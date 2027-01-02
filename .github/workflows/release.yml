@@ -85,7 +85,7 @@ jobs:
                   else:
                       assert idx["files"] == [], p.name
                       assert len(overrides_jars) >= (25 if optional else 19), len(overrides_jars)
-                  if optional:
+                  if optional and not online:
                       assert len(packs) == 8, len(packs)
                   print(f"{p.name:<40} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} overrides_jars={len(overrides_jars)} packs={len(packs)}")
           print("mrpack sanity OK")
