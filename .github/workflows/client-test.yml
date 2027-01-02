@@ -16,6 +16,9 @@ on:
       server:
         description: "服务器地址"
         default: "vip.bj.frp.one:22717"
+      exclude:
+        description: "staging 时剔除的 slug（逗号分隔）"
+        default: "muonium"
 
 permissions:
   contents: read
@@ -66,7 +69,7 @@ jobs:
         run: |
           IDX="editions/${{ github.event.inputs.edition || 'full' }}/${{ github.event.inputs.variant || 'pc' }}/index.json"
           if [ ! -f "$IDX" ]; then IDX="editions/${{ github.event.inputs.edition || 'full' }}/index.json"; fi
-          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage --exclude muonium
+          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage --exclude "${{ github.event.inputs.exclude || 'muonium' }}"
 
       - name: Launch client, join server, send message
         run: |
