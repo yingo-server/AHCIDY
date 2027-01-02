@@ -262,6 +262,13 @@ def build(outdir: pathlib.Path, edition: str, variant: str, online: bool, entrie
         zf.writestr("overrides/NOTICE.md", (ROOT / "mods" / "NOTICE.md").read_text(encoding="utf-8"))
         if edition == "full":
             zf.writestr("overrides/mods-add-NOTICE.md", (ROOT / "mods-add" / "NOTICE.md").read_text(encoding="utf-8"))
+        # 仓库自带的 overrides（battlemusic 配置 + 自定义音乐资源包）
+        ov = ROOT / "overrides"
+        if ov.exists():
+            for f in sorted(ov.rglob("*")):
+                if f.is_file():
+                    comp = zipfile.ZIP_STORED if f.suffix.lower() in (".ogg", ".zip") else zipfile.ZIP_DEFLATED
+                    zf.writestr("overrides/" + f.relative_to(ov).as_posix(), f.read_bytes(), compress_type=comp)
         for e in entries:
             if online and not e.get("bundled"):
                 continue

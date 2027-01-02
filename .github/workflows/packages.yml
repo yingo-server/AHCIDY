@@ -1,0 +1,77 @@
+name: packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "editions.json"
+      - "editions/**"
+      - "overrides/**"
+      - "scripts/materialize_packages.py"
+      - "scripts/write_edition_index.py"
+      - ".github/workflows/packages.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: packages
+  cancel-in-progress: true
+
+jobs:
+  materialize:
+    name: 物化每版文件夹并推 packages 分支
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS', 'mods-ext/SHA256SUMS') }}
+
+      - name: Pull LFS jars
+        run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar,mods-add/*.jar,mods-add/resources-add/*.zip,mods-ext/*.jar"
+          echo "mods=$(ls mods/*.jar | wc -l)"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 生成每档 index.json（若 editions/ 落后则刷新）
+        run: python3 scripts/write_edition_index.py
+
+      - name: 物化 packages/
+        run: python3 scripts/materialize_packages.py --out packages
+
+      - name: Report tree
+        run: |
+          du -sh packages
+          find packages -maxdepth 3 -type d | sort | head -40
+          find packages -name '*.jar' | wc -l
+
+      - name: Push to packages branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pkgtree && mkdir -p /tmp/pkgtree
+          cp -a packages/. /tmp/pkgtree/
+          git checkout --orphan packages-tmp
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/pkgtree/. .
+          # battlemusic jar 108 MB > GitHub 100 MB 单文件上限，packages 分支里用 LFS 存 jar/zip
+          printf '*.jar filter=lfs diff=lfs merge=lfs -text\n*.zip filter=lfs diff=lfs merge=lfs -text\n' > .gitattributes
+          git lfs install --local
+          git add -A -f
+          git commit -q -m "packages: $(date -u +%FT%TZ) from ${GITHUB_SHA}"
+          git push --force origin HEAD:refs/heads/packages
+          echo "pushed packages branch"

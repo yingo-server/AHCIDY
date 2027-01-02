@@ -10,6 +10,14 @@
       "side": "both",
       "role": "车万女仆附属：女仆可以用魔法书施法",
       "license": "MIT"
+    },
+    {
+      "name": "Battle Music",
+      "slug": "battlemusic",
+      "version": "1.21.1-1.2.3",
+      "side": "client-only",
+      "role": "战斗音乐：按实体 ID 绑定曲目（entities_songs），七宗罪 Boss 与现代敌人战都换成自定义曲目",
+      "license": "CC-BY-4.0"
     }
   ]
 }

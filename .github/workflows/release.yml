@@ -101,8 +101,10 @@ jobs:
                       assert has_qol or mode == "online", f"{tier} 档应含体验优化: {p.name}"
                   if tier in ("full", "ultra") and mode == "offline":
                       assert len(packs) == 8, len(packs)
+                  if tier == "base" and mode == "offline":
+                      assert len(packs) == 1, len(packs)
                   if tier == "default" and mode == "offline":
-                      assert len(packs) == 3, len(packs)
+                      assert len(packs) == 4, len(packs)
                   if tier in ("base", "default"):
                       assert not any("journeymap" in n.lower() for n in names), f"{tier} 档不应含 mods-add: {p.name}"
                   if tier == "base":
@@ -112,8 +114,9 @@ jobs:
                   if tier == "ultra":
                       assert any("iris" in n.lower() for n in entries), f"ultra 档应含视觉增强: {p.name}"
                       assert any("soundphysics" in n.lower() or "sound-physics" in n.lower() for n in entries), f"ultra 档应含音效模组: {p.name}"
-                  if tier != "full" and tier != "ultra":
-                      pass
+                  assert any("battlemusic" in n.lower() for n in entries), f"缺少 battlemusic: {p.name}"
+                  assert "overrides/config/battlemusic-client.toml" in names, f"缺少 battlemusic 配置: {p.name}"
+                  assert "overrides/resourcepacks/AHCIDY-BattleMusic.zip" in names, f"缺少自定义音乐包: {p.name}"
                   if platform == "mobile":
                       assert not any("neococoa" in n.lower() for n in names), f"手机版不应含 NeoCocoa: {p.name}"
                       assert not any("muonium" in n.lower() for n in names), f"手机版不应含 MuoniumPlayer: {p.name}"

@@ -86,7 +86,10 @@ def main() -> int:
     assert "qol" in ed["editions"]["default"]["groups"], "default 档应包含 qol 组"
     assert ed["editions"]["default"]["modsAdd"] is False, "default 档不应包含 mods-add"
     assert ed["editions"]["full"]["modsAdd"] is True and ed["editions"]["full"]["resourcePacks"] == "all"
-    assert len(ed["editions"]["default"]["resourcePacks"]) == 3, ed["editions"]["default"]["resourcePacks"]
+    assert ed["editions"]["base"]["resourcePacks"] == ["patrix-32x"], ed["editions"]["base"]["resourcePacks"]
+    assert len(ed["editions"]["default"]["resourcePacks"]) == 4, ed["editions"]["default"]["resourcePacks"]
+    assert (ROOT / "overrides" / "config" / "battlemusic-client.toml").exists()
+    assert (ROOT / "overrides" / "resourcepacks" / "AHCIDY-BattleMusic.zip").exists()
     total = sum(len(v) for v in by.values()) * 2
     print(f"editions.json OK: {list(ed['editions'])}，平台变体 {by}，共 {total} 个包")
 

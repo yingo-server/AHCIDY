@@ -17,6 +17,11 @@
 
 ### 后续
 
+- 全档位内置 Battle Music 1.2.3 + 自定义曲 Wind Rider（mp3→ogg，resourcepack + battlemusic-client.toml 预设七宗罪 Boss 与 default_song）
+- base 内置 Patrix 32x；default 资源包 4 个；full/ultra 8 个
+- 新增 editions/<档位>[/<平台>]/index.json（main 只放清单）与 packages.yml（CI 物化 packages 并推 packages 分支）
+- README 完整重写
+
 - default 档内置 3 个资源包（Faithful 32x、Prime's HD Textures、Redstone Tweaks），full/ultra 仍为全部 8 个
 - MuoniumPlayer 手机版保留，文档写明需 ZalithLauncher + MobileGlues 渲染器
 - 移除 client-smoke CI 任务（按要求不再做客户端冒烟）
