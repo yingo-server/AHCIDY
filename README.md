@@ -117,18 +117,20 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
 
-## 发行包（四个版本）喵
+## 发行包（Modrinth 格式，四个版本）喵
 
-每个 tag 由 GitHub Actions 自动构建并挂到 Release 上，一共四个包喵：
+每次打 tag，GitHub Actions 自动构建并挂到 Release 上。四个包都是 **Modrinth 格式（.mrpack）**，因为 ZalithLauncher、PojavLauncher 系列、Modrinth App、Prism、HMCL 都认这个，别再直接丢普通 zip 了啦，那样启动器会喊「不支持的整合包」喵。
 
 | 包 | 内容 | 体积 |
 |---|---|---|
-| `AHCIDY-base-offline-0.1.0.zip` | 基础版离线包：19 个 jar 全带 | 约 135 MB |
-| `AHCIDY-base-online-0.1.0.zip` | 基础版在线获取：只有 `bundle.json` + `fetch.py`，跑一下自己去 Modrinth 拉 | 约 0.4 MB |
-| `AHCIDY-optional-offline-0.1.0.zip` | 可选版离线包：基础 19 个 + 可选 6 个 + 8 个材质包 | 约 300 MB |
-| `AHCIDY-optional-online-0.1.0.zip` | 可选版在线获取：同上，只带清单和安装器 | 约 0.4 MB |
+| `AHCIDY-base-online-0.1.0.mrpack` | 基础版在线获取：`modrinth.index.json` 里只有下载地址和哈希，安装时启动器自己去 Modrinth 拉 | 约 0.3 MB |
+| `AHCIDY-base-offline-0.1.0.mrpack` | 基础版离线包：`files` 为空，19 个 jar 全在 `overrides/mods/` 里 | 约 135 MB |
+| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取：多 6 个可选模组 + 8 个材质包的清单 | 约 0.4 MB |
+| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包：25 个 jar + 8 个材质包全带 | 约 300 MB |
 
-在线版解压后 `python3 fetch.py`，按 `bundle.json` 里的 sha512 逐个校验，拉不到或哈希不对就报错，不糊弄人喵。MezzConfig 在 Modrinth 上没有独立条目，它那 340 KB 直接随在线包附带了。
+在线版里 MezzConfig 没有 Modrinth 条目，它那 340 KB 直接放在 `overrides/mods/` 随包附带喵。离线版则什么都不需要联网，启动器把 overrides 铺开就能开一局。
+
+**还有四个手机优化版在路上**：会在这一版基础上再叠移动端专用模组（触控、渲染降配那些），格式同样是 .mrpack，到时候一共八个包喵。
 
 ## 怎么装喵
 

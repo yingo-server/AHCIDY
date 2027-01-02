@@ -63,24 +63,32 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, zipfile
-          files = sorted(pathlib.Path("dist").glob("AHCIDY-*.zip"))
+          import json, pathlib, zipfile
+          files = sorted(pathlib.Path("dist").glob("AHCIDY-*.mrpack"))
           assert len(files) == 4, [p.name for p in files]
           for p in files:
               with zipfile.ZipFile(p) as z:
                   assert z.testzip() is None, f"corrupt: {p}"
                   names = z.namelist()
-                  has_bundle = any(n.endswith("bundle.json") for n in names)
-                  has_fetch = any(n.endswith("fetch.py") for n in names)
-                  jars = [n for n in names if n.endswith(".jar")]
+                  assert "modrinth.index.json" in names, p.name
+                  idx = json.loads(z.read("modrinth.index.json"))
+                  assert idx["formatVersion"] == 1 and idx["game"] == "minecraft"
+                  assert idx["dependencies"]["minecraft"] == "1.21.1"
+                  assert idx["dependencies"].get("neoforge"), "缺 neoforge 版本"
+                  overrides_jars = [n for n in names if n.startswith("overrides/mods/") and n.endswith(".jar")]
                   packs = [n for n in names if n.endswith(".zip")]
                   online = "online" in p.name
-                  print(f"{p.name:<34} {p.stat().st_size/1048576:7.1f} MB  bundle={has_bundle} fetch={has_fetch} jars={len(jars)} packs={len(packs)}")
+                  optional = "optional" in p.name
                   if online:
-                      assert has_bundle and has_fetch and len(packs) == 0
+                      assert len(idx["files"]) >= 18, len(idx["files"])
+                      assert all(f["downloads"] and f["hashes"]["sha512"] for f in idx["files"])
                   else:
-                      assert len(jars) >= 19
-          print("zip sanity OK")
+                      assert idx["files"] == [], p.name
+                      assert len(overrides_jars) >= (25 if optional else 19), len(overrides_jars)
+                  if optional:
+                      assert len(packs) == 8, len(packs)
+                  print(f"{p.name:<40} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} overrides_jars={len(overrides_jars)} packs={len(packs)}")
+          print("mrpack sanity OK")
           PY
           cat dist/SHA256SUMS.txt
 
@@ -97,7 +105,7 @@ jobs:
             gh release edit "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }} — 余温" \
               --notes-file dist/release-notes.md
           fi
-          gh release upload "$TAG" dist/AHCIDY-*.zip dist/SHA256SUMS.txt dist/release-notes.md --clobber
+          gh release upload "$TAG" dist/AHCIDY-*.mrpack dist/SHA256SUMS.txt dist/release-notes.md --clobber
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  " + .name + "  " + (.size|tostring))'
 
       - name: Upload build metadata

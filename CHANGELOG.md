@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 发行包改用 Modrinth 格式（.mrpack）四个版本：基础/可选 × 在线获取/离线包（离线版把文件放进 overrides，files 为空）
+- 计划：另四个手机优化版（在现有基础上加移动端专用模组）
+
 - 新增 `.github/workflows/release.yml`：打 tag 自动构建四个发行包并发布到 Release
 - 新增 `scripts/build_release.py`（打包 基础/可选 × 在线/离线）与 `scripts/fetch_bundle.py`（在线版安装器）
 
