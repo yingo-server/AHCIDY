@@ -85,7 +85,8 @@ def main() -> int:
     assert ed["editions"]["base"]["modsAdd"] is False, "base 档不应包含 mods-add"
     assert "qol" in ed["editions"]["default"]["groups"], "default 档应包含 qol 组"
     assert ed["editions"]["default"]["modsAdd"] is False, "default 档不应包含 mods-add"
-    assert ed["editions"]["full"]["modsAdd"] is True and ed["editions"]["full"]["resourcePacks"] is True
+    assert ed["editions"]["full"]["modsAdd"] is True and ed["editions"]["full"]["resourcePacks"] == "all"
+    assert len(ed["editions"]["default"]["resourcePacks"]) == 3, ed["editions"]["default"]["resourcePacks"]
     total = sum(len(v) for v in by.values()) * 2
     print(f"editions.json OK: {list(ed['editions'])}，平台变体 {by}，共 {total} 个包")
 

@@ -313,8 +313,11 @@ def main() -> int:
             keys += [k for k in entries if k.startswith("ultra:")]
         if cfg.get("modsAdd"):
             keys += [k for k in entries if k.startswith("addon:")]
-        if cfg.get("resourcePacks"):
+        rp = cfg.get("resourcePacks")
+        if rp == "all":
             keys += [k for k in entries if k.startswith("pack:")]
+        elif isinstance(rp, list):
+            keys += ["pack:" + slug for slug in rp]
         missing = [mid for mid in keys if mid.startswith("mod:") and mid not in entries]
         if missing:
             raise SystemExit(f"editions.json 引用了不存在的模组: {missing}")

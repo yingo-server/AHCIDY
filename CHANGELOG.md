@@ -17,6 +17,11 @@
 
 ### 后续
 
+- default 档内置 3 个资源包（Faithful 32x、Prime's HD Textures、Redstone Tweaks），full/ultra 仍为全部 8 个
+- MuoniumPlayer 手机版保留，文档写明需 ZalithLauncher + MobileGlues 渲染器
+- 移除 client-smoke CI 任务（按要求不再做客户端冒烟）
+- README 完整重写：列出 12 个包与各组完整模组清单
+
 - 新增 client-smoke CI 任务：真装真跑客户端（Xvfb + llvmpipe），到主菜单后截图存 artifact，抓加载期错误
 - base-extras.json：全档位加入 Touhou Little Maid: Spell（车万女仆魔法书）
 

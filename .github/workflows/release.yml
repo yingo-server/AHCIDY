@@ -101,6 +101,8 @@ jobs:
                       assert has_qol or mode == "online", f"{tier} 档应含体验优化: {p.name}"
                   if tier in ("full", "ultra") and mode == "offline":
                       assert len(packs) == 8, len(packs)
+                  if tier == "default" and mode == "offline":
+                      assert len(packs) == 3, len(packs)
                   if tier in ("base", "default"):
                       assert not any("journeymap" in n.lower() for n in names), f"{tier} 档不应含 mods-add: {p.name}"
                   if tier == "base":

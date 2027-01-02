@@ -31,6 +31,11 @@
 | Observable | 同样是 JVM 剖析工具，Android 上不一定能跑全套功能；它只是诊断工具，不影响游戏。 |
 | Krypton Reno | 网络优化，单人玩收益不大（手机单人为主），可以不下。 |
 
+## 音乐播放器（MuoniumPlayer）在手机上的要求
+
+手机版（default-mobile / full-mobile）**保留** MuoniumPlayer，但只在 **ZalithLauncher + MobileGlues 渲染器**下才能使用音乐播放器；
+其他启动器 / 渲染器组合下播放器不起作用，甚至可能拖崩，不用就删掉那个 jar。
+
 ## 手机版还会叠加的内容
 
 `mobile-mods.json`（目前还没建）：一旦维护，构建脚本会把其中的模组叠到四个 `*-mobile-*` 包里。

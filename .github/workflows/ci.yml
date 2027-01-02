@@ -248,92 +248,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  client-smoke:
-    name: client smoke (${{ matrix.name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {name: base, edition: base, variant: any}
-          - {name: full-pc, edition: full, variant: pc}
-          - {name: full-mobile, edition: full, variant: mobile}
-          - {name: ultra-pc, edition: ultra, variant: pc}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Cache Git LFS objects
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs/objects
-          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS', 'mods-ext/SHA256SUMS') }}
-
-      - name: Pull LFS jars for staging
-        run: |
-          git lfs install --local
-          git lfs pull --include="mods/*.jar,mods-add/*.jar,mods-ext/*.jar"
-          echo "mods=$(ls mods/*.jar | wc -l) addons=$(ls mods-add/*.jar | wc -l) ext=$(ls mods-ext/*.jar | wc -l)"
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install X / GL / screenshot deps
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils imagemagick \
-            libgl1-mesa-dri libgl1 libglu1-mesa libglfw3 libopenal1 libxi6 libxcursor1 \
-            libxrandr2 libxinerama1 libxxf86vm1 libxss1 || \
-          sudo apt-get install -y -qq xvfb mesa-utils imagemagick \
-            libgl1-mesa-dri libgl1 libglu1-mesa libxi6 libxcursor1 \
-            libxrandr2 libxinerama1 libxxf86vm1 libxss1
-          pip install -q minecraft-launcher-lib
-
-      - name: Stage edition mods
-        run: python3 scripts/stage_edition.py --edition ${{ matrix.edition }} --variant ${{ matrix.variant }} --dest /tmp/stage
-
-      - name: Boot real client, reach main menu, screenshot
-        run: |
-          set -o pipefail
-          python3 scripts/client_smoke.py --mods-dir /tmp/stage/mods \
-            --shot "client-${{ matrix.name }}.png" --log "client-${{ matrix.name }}.log" | tee client-run.txt
-
-      - name: Publish summary
-        if: always()
-        run: |
-          {
-            echo "### client smoke: ${{ matrix.name }}"
-            echo ""
-            if [ -f client-${{ matrix.name }}.png ]; then
-              echo "- 截图: client-${{ matrix.name }}.png（$(stat -c %s client-${{ matrix.name }}.png) bytes）"
-            else
-              echo "- 截图: 未生成"
-            fi
-            echo ""
-            echo '```'
-            tail -25 client-run.txt 2>/dev/null || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: client-smoke-${{ matrix.name }}
-          path: |
-            client-${{ matrix.name }}.png
-            client-${{ matrix.name }}.log
-            client-run.txt
-          retention-days: 14
-
   ci-summary:
     name: ci summary
-    needs: [verify, markdown-lint, perf-manifest, server-smoke, client-smoke]
+    needs: [verify, markdown-lint, perf-manifest, server-smoke]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -345,11 +262,9 @@ jobs:
             echo "- markdown-lint: ${{ needs.markdown-lint.result }}"
             echo "- perf-manifest: ${{ needs.perf-manifest.result }}"
             echo "- server-smoke: ${{ needs.server-smoke.result }}"
-            echo "- client-smoke: ${{ needs.client-smoke.result }}"
             echo "- commit: ${{ github.sha }}"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "verify=${{ needs.verify.result }} md=${{ needs.markdown-lint.result }} perf=${{ needs.perf-manifest.result }} server=${{ needs.server-smoke.result }} client=${{ needs.client-smoke.result }}"
+          echo "verify=${{ needs.verify.result }} md=${{ needs.markdown-lint.result }} perf=${{ needs.perf-manifest.result }} server=${{ needs.server-smoke.result }}"
           test "${{ needs.verify.result }}" = "success"
           test "${{ needs.markdown-lint.result }}" = "success"
           test "${{ needs.server-smoke.result }}" = "success"
-          test "${{ needs.client-smoke.result }}" = "success"

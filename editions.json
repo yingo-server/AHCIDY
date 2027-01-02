@@ -1,5 +1,5 @@
 {
-  "note": "发行档位：base（不分平台）/ default（pc,mobile）/ full（pc,mobile）/ ultra（仅 pc）。全档位 = 玩法 + 性能 + base-extras（车万女仆魔法书）；default=+体验优化+MuoniumPlayer+万用皮肤补丁；full=+mods-add+材质包；ultra=+音效视觉。共 12 个包。",
+  "note": "发行档位：base（不分平台）/ default（pc,mobile）/ full（pc,mobile）/ ultra（仅 pc）。全档位 = 玩法 + 性能 + base-extras（车万女仆魔法书）；default=+体验优化+ext+3 个材质包（2 个 32x + 1 个红石）；full=+mods-add+全部 8 个材质包；ultra=+音效视觉。共 12 个包。",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "java": "21",
@@ -70,7 +70,11 @@
       "perfMods": true,
       "extMods": true,
       "modsAdd": false,
-      "resourcePacks": false,
+      "resourcePacks": [
+        "faithful-32x",
+        "primes-hd-textures",
+        "redstone-tweaks"
+      ],
       "ultraMods": false,
       "variants": [
         "pc",
@@ -88,7 +92,7 @@
       "perfMods": true,
       "extMods": true,
       "modsAdd": true,
-      "resourcePacks": true,
+      "resourcePacks": "all",
       "ultraMods": false,
       "variants": [
         "pc",
@@ -106,7 +110,7 @@
       "perfMods": true,
       "extMods": true,
       "modsAdd": true,
-      "resourcePacks": true,
+      "resourcePacks": "all",
       "ultraMods": true,
       "variants": [
         "pc"
