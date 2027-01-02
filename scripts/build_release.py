@@ -149,6 +149,16 @@ def load_entries() -> dict[str, dict]:
                 "desktopOnly": bool(m.get("desktopOnly")),
             }
 
+    # base-extras.json：全档位都带的附加玩法（车万女仆魔法书）
+    for m in json.loads((ROOT / "base-extras.json").read_text(encoding="utf-8"))["mods"]:
+        info = resolve(m["slug"], m["version"], "mod")
+        entries["extra:" + m["slug"]] = {
+            "group": "gameplay", "dir": "mods", "name": m["name"], "slug": m["slug"],
+            "version": info["version"], "file": info["file"], "repoPath": None,
+            "size": info["size"], "sha1": info["sha1"], "sha512": info["sha512"],
+            "url": info["url"], "side": m.get("side", "both"), "desktopOnly": False,
+        }
+
     # ultra-mods.json：ultra 档（仅 PC）的音效与视觉增强
     for m in json.loads((ROOT / "ultra-mods.json").read_text(encoding="utf-8"))["mods"]:
         info = resolve(m["slug"], m["version"], "mod")
@@ -293,6 +303,8 @@ def main() -> int:
     built = []
     for edition, cfg in editions["editions"].items():
         keys = [f"mod:{mid}" for g in cfg["groups"] for mid in editions["groups"][g]["modIds"]]
+        if cfg.get("baseExtras"):
+            keys += [k for k in entries if k.startswith("extra:")]
         if cfg.get("perfMods"):
             keys += [k for k in entries if k.startswith("perf:")]
         if cfg.get("extMods"):

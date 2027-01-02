@@ -43,6 +43,12 @@ def main() -> int:
             assert p.get(key), f"resources-add {p.get('slug')} 缺 {key}"
         assert (ROOT / "mods-add" / "resources-add" / p["file"]).exists(), f"缺文件 {p['file']}"
 
+    extras = json.loads((ROOT / "base-extras.json").read_text(encoding="utf-8"))
+    assert len(extras["mods"]) >= 1
+    for m in extras["mods"]:
+        for key in ("name", "slug", "version", "side", "role"):
+            assert m.get(key), f"base-extras {m} 缺 {key}"
+
     ext = json.loads((ROOT / "ext-mods.json").read_text(encoding="utf-8"))
     for m in ext["mods"]:
         for key in ("name", "slug", "version", "side", "role"):

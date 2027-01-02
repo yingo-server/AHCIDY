@@ -1,0 +1,15 @@
+{
+  "note": "全档位（base/default/full/ultra）都带的附加玩法模组。",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "mods": [
+    {
+      "name": "Touhou Little Maid: Spell",
+      "slug": "touhou-little-maid-spell",
+      "version": "1.9.4-neoforge",
+      "side": "both",
+      "role": "车万女仆附属：女仆可以用魔法书施法",
+      "license": "MIT"
+    }
+  ]
+}

@@ -130,10 +130,10 @@ AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack
 
 | 档位 | 组成 | 项数 |
 |---|---|---|
-| **base** | 玩法 10（服务端要求的）+ 基础性能 5 + 性能补全 28。零体验优化 | 43 |
-| **default** | base + 体验优化 4（JEI、MezzConfig、Jade、MouseTweaks）+ **MuoniumPlayer** + **CustomSkinLoader（万用皮肤补丁）** | 49（手机 47） |
-| **full** | default + mods-add 10（6 可选模组 + 4 依赖库）+ 8 个材质包 | 66（手机 63） |
-| **ultra**（仅 PC） | full + 音效与视觉增强 10：Sound Physics Remastered、MAtmos 环境音（+ tct-core）、TaCZ 音效重制、Iris 光影、Distant Horizons、Continuity 连接材质、ETF、EMF、3D Skin Layers | 76 |
+| **base** | 玩法 10（服务端要求的）+ 基础性能 5 + 性能补全 28 + **车万女仆：魔法书**（TLM Spell，全档位都有）。零体验优化 | 44 |
+| **default** | base + 体验优化 4（JEI、MezzConfig、Jade、MouseTweaks）+ **MuoniumPlayer** + **CustomSkinLoader（万用皮肤补丁）** | 50（手机 47） |
+| **full** | default + mods-add 10（6 可选模组 + 4 依赖库）+ 8 个材质包 | 67（手机 64） |
+| **ultra**（仅 PC） | full + 音效与视觉增强 10：Sound Physics Remastered、MAtmos 环境音（+ tct-core）、TaCZ 音效重制、Iris 光影、Distant Horizons、Continuity 连接材质、ETF、EMF、3D Skin Layers | 77 |
 
 共 12 个文件：`AHCIDY-base-online/offline`、`AHCIDY-default-pc/mobile-online/offline`、
 `AHCIDY-full-pc/mobile-online/offline`、`AHCIDY-ultra-pc-online/offline`。
@@ -165,13 +165,14 @@ cd mods && sha256sum -c SHA256SUMS
 
 ## CI 在测什么喵
 
-每次 push 和 PR，GitHub Actions 会跑这些：
+每次 push / PR（也能手动 dispatch）：
 
-- **verify**（Python 3.11 和 3.12 各跑一遍）：`scripts/verify.py` 查 README 只有一个 H1、标题不重复、目录锚点能跳、相对链接都指到真文件；`scripts/lint_markdown.py` 查排版（不许 Tab、不许行尾空格、代码块要配对、不许 emoji 喵）；`scripts/check_manifests.py` 查四个清单的结构；`sha256sum -c` 查 `mods/` 和 `mods-add/` 的 jar 哈希。
-- **perf-manifest**：把 [perf-mods.json](perf-mods.json) 里 28 个模组全下载一遍，逐个验 sha1/sha512，把每个模组的 side 判定写进 job summary。
-- **server-smoke**（两个变体）：真起一台 NeoForge 1.21.1 服务器。`base` 只装 15 个服务端可用的基础模组，`perf` 再叠上服务端能用的优化模组与依赖库。两个都跑 `scripts/server_test.py`：等 `Done (x.xxxs)! For help`，`/tick query` 采 MSPT，20 次状态查询测延迟，`scripts/mc_probe.py` 发一次离线登录（真按 Minecraft 协议来的，不是刷日志喵），静置 30 秒数 `Can't keep up`，最后 `/stop`。
+- **verify**（3.11 与 3.12）：`scripts/verify.py` 查文档结构，`lint_markdown.py` 查排版（无 Tab / 行尾空格 / emoji），`check_manifests.py` 查六个清单与 editions.json，`sha256sum -c` 校验 `mods/` `mods-add/` `mods-ext/`。
+- **perf-manifest**：把 `perf-mods.json` 的 28 个模组按 Modrinth 接口下载并逐个验 sha1/sha512。
+- **server-smoke**（base / perf / addons 三变体）：真起一台 NeoForge 1.21.1 服务器，`server_test.py` 走「等 Done → `/tick query` → 20 次状态查询 → 离线登录 → 闲置 30 秒 → 负载 289 区块 + 300 只牛 → `/stop`」。
+- **client-smoke**（base / full-pc / full-mobile / ultra-pc 四变体）：**真装真跑客户端**。`stage_edition.py` 按 editions.json 把该档的 mod 备到临时目录；`client_smoke.py` 用 minecraft-launcher-lib 装 1.21.1 + NeoForge 21.1.269，Xvfb + mesa llvmpipe 软渲染启动到主菜单，**截屏存成 artifact**，并扫日志里的 `Error loading mods` / `ModLoadingException` / `UnsatisfiedLinkError` 等关键字。
 
-每次的结果写成表格进 Actions 的 job summary，日志、崩溃报告和 `server-report.json` 作为 artifact 留 14 天喵。最近一次的数据和解读在 [docs/BENCH.md](docs/BENCH.md)，注意那组数字只能证明没回归，不能拿来给优化模组打分，300 只牛加 289 区块在 4 核 runner 上压不出区别的啦。
+加 client-smoke 的原因：之前的 server-smoke 只测服务端，NeoCocoa（要 X11/Cocoa 原生库）这种**纯客户端模组**在服务端压根不会被加载，于是没查出它在安卓/桌面上会炸。现在客户端真跑一遍，谁加载不了当场就红，截图也一并留在 artifact 里喵。
 
 ## 参与进来喵
 

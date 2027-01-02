@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 新增 client-smoke CI 任务：真装真跑客户端（Xvfb + llvmpipe），到主菜单后截图存 artifact，抓加载期错误
+- base-extras.json：全档位加入 Touhou Little Maid: Spell（车万女仆魔法书）
+
 - 新增 ultra 档（仅 PC）：full + 音效/视觉 10 项（Sound Physics、MAtmos+tct-core、TaCZ 音效重制、Iris、Distant Horizons、Continuity、ETF、EMF、3D Skin Layers）
 - default 及以上新增 ext 两个：MuoniumPlayer（本地 jar，desktopOnly）+ CustomSkinLoader 万用皮肤补丁
 - 发行包 10 → 12 个；base 不分平台、ultra 仅 pc

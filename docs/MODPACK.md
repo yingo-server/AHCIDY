@@ -45,7 +45,7 @@
 | base | 有 | 有 | 无 | 无 | 无 | 无 | 无 | 43 |
 | default | 有 | 有 | 有 | 有 | 无 | 无 | 无 | 49（手机 47） |
 | full | 有 | 有 | 有 | 有 | 有 | 有 | 无 | 66（手机 63） |
-| ultra（仅 PC） | 有 | 有 | 有 | 有 | 有 | 有 | 有（10 项） | 76 |
+| ultra（仅 PC） | 有 | 有 | 有 | 有 | 有 | 有 | 有（10 项） | 77 |
 
 - ext = `ext-mods.json`：MuoniumPlayer（本地 mods-ext/，desktopOnly）+ CustomSkinLoader（万用皮肤补丁）。
 - ultra 音效/视觉 = `ultra-mods.json`：Sound Physics Remastered、MAtmos 8.0 + tct-core、TaCZ Sound Overhaul、Iris、Distant Horizons、Continuity: NeoForged、ETF、EMF、3D Skin Layers。

@@ -1,5 +1,5 @@
 {
-  "note": "发行档位：base（不分平台）/ default（pc,mobile）/ full（pc,mobile）/ ultra（仅 pc）。base=玩法+性能；default=+体验优化+MuoniumPlayer+万用皮肤补丁；full=+mods-add+材质包；ultra=full+音效与视觉增强。共 12 个包。",
+  "note": "发行档位：base（不分平台）/ default（pc,mobile）/ full（pc,mobile）/ ultra（仅 pc）。全档位 = 玩法 + 性能 + base-extras（车万女仆魔法书）；default=+体验优化+MuoniumPlayer+万用皮肤补丁；full=+mods-add+材质包；ultra=+音效视觉。共 12 个包。",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "java": "21",
@@ -57,7 +57,8 @@
       "ultraMods": false,
       "variants": [
         "any"
-      ]
+      ],
+      "baseExtras": true
     },
     "default": {
       "desc": "标准版：base + 体验优化（JEI/Jade/MouseTweaks/MezzConfig）+ MuoniumPlayer + 万用皮肤补丁",
@@ -74,7 +75,8 @@
       "variants": [
         "pc",
         "mobile"
-      ]
+      ],
+      "baseExtras": true
     },
     "full": {
       "desc": "完整版：default + mods-add（6 模组 + 4 依赖库）+ 8 个材质包",
@@ -91,7 +93,8 @@
       "variants": [
         "pc",
         "mobile"
-      ]
+      ],
+      "baseExtras": true
     },
     "ultra": {
       "desc": "极限版（仅 PC）：full + 音效与视觉增强 10 项（Sound Physics、MAtmos、TaCZ 音效重制、Iris、Distant Horizons、Continuity、ETF/EMF、3D Skin Layers 等）",
@@ -107,7 +110,8 @@
       "ultraMods": true,
       "variants": [
         "pc"
-      ]
+      ],
+      "baseExtras": true
     }
   },
   "variants": {
