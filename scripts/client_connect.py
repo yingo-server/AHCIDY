@@ -85,53 +85,77 @@ def main() -> int:
     log_path = pathlib.Path(args.log)
     log_path.write_text("", encoding="utf-8")
     t0 = time.time()
-    proc = subprocess.Popen(cmd, cwd=str(mc), env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, bufsize=1,
-                            start_new_session=True)
-    t_menu = t_join = None
     errs: list[str] = []
-    q: "queue.Queue[str]" = queue.Queue()
+    t_menu = t_join = None
+    NEED_RESTART = ("待重启", "Skija 3/3", "Skija natives", "请完全退出游戏")
 
-    def reader():
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            q.put(line)
-        q.put("")
+    def launch_once() -> tuple[float | None, float | None, bool]:
+        """启动一次，返回 (到菜单秒数, 加入服务器秒数, 是否遇到 Muonium 首启重启屏)"""
+        p2 = subprocess.Popen(cmd, cwd=str(mc), env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, bufsize=1,
+                              start_new_session=True)
+        q: "queue.Queue[str]" = queue.Queue()
 
-    threading.Thread(target=reader, daemon=True).start()
+        def reader():
+            assert p2.stdout is not None
+            for line in p2.stdout:
+                q.put(line)
+            q.put("")
 
-    deadline = time.time() + args.boot_timeout
-    last_log = time.time()
-    with log_path.open("a", encoding="utf-8") as fh:
-        while time.time() < deadline:
-            try:
-                line = q.get(timeout=0.5)
-            except queue.Empty:
-                if proc.poll() is not None and q.empty():
+        threading.Thread(target=reader, daemon=True).start()
+
+        tm = tj = None
+        restart_screen = False
+        deadline = time.time() + args.boot_timeout
+        last_log = time.time()
+        with log_path.open("a", encoding="utf-8") as fh:
+            while time.time() < deadline:
+                try:
+                    line = q.get(timeout=0.5)
+                except queue.Empty:
+                    if p2.poll() is not None and q.empty():
+                        break
+                    if time.time() - last_log > 60:
+                        print(f"  ... 已 {time.time() - t0:.0f}s 无新日志（进程仍活）", flush=True)
+                        last_log = time.time()
+                    continue
+                if line == "":
                     break
-                if time.time() - last_log > 60:          # 60 秒无输出就提示一下
-                    print(f"  ... 已 {time.time() - t0:.0f}s 无新日志（进程仍活）", flush=True)
-                    last_log = time.time()
-                continue
-            if line == "":
-                break
-            last_log = time.time()
-            fh.write(line)
-            fh.flush()
-            if t_menu is None and any(m in line for m in MENU_MARK):
-                t_menu = time.time() - t0
-                print(f"  [menu] {t_menu:.1f}s  {line.strip()[:90]}", flush=True)
-            if any(m in line for m in BAD_MARK):
-                errs.append(line.strip()[:200])
-            if t_menu and t_join is None and any(m in line for m in JOIN_MARK):
-                t_join = time.time() - t0
-                print(f"  [join] {t_join:.1f}s  {line.strip()[:90]}", flush=True)
-                break
-    if t_menu is None:
-        print("  ! 超时/进程结束仍未到主菜单", flush=True)
+                last_log = time.time()
+                fh.write(line)
+                fh.flush()
+                if any(m in line for m in NEED_RESTART):
+                    restart_screen = True
+                if tm is None and any(m in line for m in MENU_MARK):
+                    tm = time.time() - t0
+                    print(f"  [menu] {tm:.1f}s  {line.strip()[:90]}", flush=True)
+                if any(m in line for m in BAD_MARK):
+                    errs.append(line.strip()[:200])
+                if tm and tj is None and any(m in line for m in JOIN_MARK):
+                    tj = time.time() - t0
+                    print(f"  [join] {tj:.1f}s  {line.strip()[:90]}", flush=True)
+                    break
+        # 收尸
+        try:
+            if p2.poll() is None:
+                os.killpg(os.getpgid(p2.pid), signal.SIGTERM)
+                time.sleep(3)
+                if p2.poll() is None:
+                    os.killpg(os.getpgid(p2.pid), signal.SIGKILL)
+        except Exception:  # noqa: BLE001
+            pass
+        return tm, tj, restart_screen
 
-    msg = args.message or args.message_template.replace("{edition}", args.edition).replace(
-        "{menu}", f"{t_menu:.1f}" if t_menu else "?")
+    for attempt in (1, 2):
+        print(f"== 第 {attempt} 次启动", flush=True)
+        tm, tj, need_restart = launch_once()
+        t_menu, t_join = tm, tj
+        if need_restart and attempt == 1:
+            print("  MuoniumPlayer 首启：Skija 待重启，重启客户端再来一次", flush=True)
+            time.sleep(3)
+            continue
+        break
+
     print("== 等待进服", flush=True)
     time.sleep(args.join_wait if t_join else 5)
 
@@ -158,14 +182,6 @@ def main() -> int:
     subprocess.run(["sh", "-c", f"import -display {display} -window root {args.shot} 2>/dev/null || true"],
                    env=env, check=False)
 
-    if proc.poll() is None:
-        try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-            time.sleep(3)
-            if proc.poll() is None:
-                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-        except Exception:  # noqa: BLE001
-            pass
     xvfb.terminate()
 
     text = log_path.read_text(encoding="utf-8", errors="replace")
