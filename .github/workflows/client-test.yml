@@ -24,7 +24,7 @@ jobs:
   client-test:
     name: 真实客户端测试 + 连服发消息
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,11 +71,11 @@ jobs:
       - name: Launch client, join server, send message
         run: |
           set -o pipefail
-          python3 scripts/client_connect.py \
+          timeout --signal=KILL 280 python3 scripts/client_connect.py \
             --mods-dir /tmp/stage/mods \
             --server "${{ github.event.inputs.server || 'vip.bj.frp.one:22717' }}" \
             --edition "${{ github.event.inputs.edition || 'full' }}-${{ github.event.inputs.variant || 'pc' }}" \
-            --boot-timeout 150 --join-wait 45 \
+            --boot-timeout 120 --join-wait 30 \
             --shot client-shot.png --log client.log --report client-report.json | tee client-run.txt
 
       - name: Summary
