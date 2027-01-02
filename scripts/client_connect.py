@@ -102,6 +102,9 @@ def main() -> int:
     env["DISPLAY"] = display
     time.sleep(1.5)
 
+    def xdo(*a: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True)
+
     log_path = pathlib.Path(args.log)
     log_path.write_text("", encoding="utf-8")
     t0 = time.time()
@@ -202,8 +205,6 @@ def main() -> int:
         shot("step-joined.png")
         time.sleep(10)
 
-    def xdo(*a: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True)
 
     wid = None
     for q in (("search", "--onlyvisible", "--class", "Minecraft"),
