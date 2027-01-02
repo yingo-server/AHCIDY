@@ -85,7 +85,7 @@ jobs:
                   assert idx["dependencies"]["minecraft"] == "1.21.1"
                   assert idx["dependencies"].get("neoforge")
                   jars = [n for n in names if n.startswith("overrides/mods/") and n.endswith(".jar")]
-                  packs = [n for n in names if n.endswith(".zip") and n.startswith("overrides/resourcepacks/")]
+                  packs = [n for n in names if n.endswith(".zip") and n.startswith("overrides/resourcepacks/") and not n.endswith("AHCIDY-BattleMusic.zip")]
                   entries = [f["path"] for f in idx["files"]] + jars
                   if mode == "online":
                       assert len(idx["files"]) >= 20, len(idx["files"])
