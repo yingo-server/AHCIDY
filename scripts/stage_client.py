@@ -34,13 +34,18 @@ def main() -> int:
     ap.add_argument("--index", required=True)
     ap.add_argument("--dest", required=True)
     ap.add_argument("--packs", action="store_true")
+    ap.add_argument("--exclude", default="", help="逗号分隔的 slug（测试时跳过，如 muonium）")
     args = ap.parse_args()
     doc = json.loads(pathlib.Path(args.index).read_text(encoding="utf-8"))
     out = pathlib.Path(args.dest)
     mods = out / "mods"
     if mods.exists(): shutil.rmtree(mods)
     mods.mkdir(parents=True)
+    drop = {x.strip().lower() for x in args.exclude.split(",") if x.strip()}
     for m in doc["mods"]:
+        if m.get("slug", "").lower() in drop or any(d in m["file"].lower() for d in drop):
+            print("  - skip", m["file"])
+            continue
         t = mods / m["file"]
         if m.get("repoPath"):
             shutil.copy2(ROOT / m["repoPath"], t)

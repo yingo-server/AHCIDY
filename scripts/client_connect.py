@@ -106,6 +106,7 @@ def main() -> int:
 
         tm = tj = None
         restart_screen = False
+        menu_at = None
         deadline = time.time() + args.boot_timeout
         last_log = time.time()
         with log_path.open("a", encoding="utf-8") as fh:
@@ -128,12 +129,16 @@ def main() -> int:
                     restart_screen = True
                 if tm is None and any(m in line for m in MENU_MARK):
                     tm = time.time() - t0
+                    menu_at = time.time()
                     print(f"  [menu] {tm:.1f}s  {line.strip()[:90]}", flush=True)
                 if any(m in line for m in BAD_MARK):
                     errs.append(line.strip()[:200])
                 if tm and tj is None and any(m in line for m in JOIN_MARK):
                     tj = time.time() - t0
                     print(f"  [join] {tj:.1f}s  {line.strip()[:90]}", flush=True)
+                    break
+                if menu_at and time.time() - menu_at > 25:      # 到菜单 25 秒还没开始连服 → 收手
+                    print("  （到菜单 25 秒内没进服，结束本轮）", flush=True)
                     break
         # 收尸
         try:
@@ -156,8 +161,10 @@ def main() -> int:
             continue
         break
 
-    print("== 等待进服", flush=True)
-    time.sleep(args.join_wait if t_join else 5)
+    joined_early = t_join is not None
+    print("== 等待进服" if joined_early else "== 到菜单后没自动连服，尝试鼠标点进去", flush=True)
+    if joined_early:
+        time.sleep(args.join_wait)
 
     def xdo(*a: str) -> subprocess.CompletedProcess:
         return subprocess.run(["xdotool", *a], env=env, capture_output=True, text=True)

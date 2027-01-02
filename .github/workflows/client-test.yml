@@ -66,7 +66,7 @@ jobs:
         run: |
           IDX="editions/${{ github.event.inputs.edition || 'full' }}/${{ github.event.inputs.variant || 'pc' }}/index.json"
           if [ ! -f "$IDX" ]; then IDX="editions/${{ github.event.inputs.edition || 'full' }}/index.json"; fi
-          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage
+          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage --exclude muonium
 
       - name: Launch client, join server, send message
         run: |
@@ -75,6 +75,7 @@ jobs:
             --mods-dir /tmp/stage/mods \
             --server "${{ github.event.inputs.server || 'vip.bj.frp.one:22717' }}" \
             --edition "${{ github.event.inputs.edition || 'full' }}-${{ github.event.inputs.variant || 'pc' }}" \
+            --boot-timeout 150 --join-wait 45 \
             --shot client-shot.png --log client.log --report client-report.json | tee client-run.txt
 
       - name: Summary
