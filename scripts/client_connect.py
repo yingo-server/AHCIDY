@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import sys
 import time
+import queue
+import threading
 
 import minecraft_launcher_lib as mll
 
@@ -88,15 +90,32 @@ def main() -> int:
                             start_new_session=True)
     t_menu = t_join = None
     errs: list[str] = []
+    q: "queue.Queue[str]" = queue.Queue()
+
+    def reader():
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            q.put(line)
+        q.put("")
+
+    threading.Thread(target=reader, daemon=True).start()
+
     deadline = time.time() + args.boot_timeout
+    last_log = time.time()
     with log_path.open("a", encoding="utf-8") as fh:
         while time.time() < deadline:
-            if proc.poll() is not None:
-                break
-            line = proc.stdout.readline()
-            if not line:
-                time.sleep(0.1)
+            try:
+                line = q.get(timeout=0.5)
+            except queue.Empty:
+                if proc.poll() is not None and q.empty():
+                    break
+                if time.time() - last_log > 60:          # 60 秒无输出就提示一下
+                    print(f"  ... 已 {time.time() - t0:.0f}s 无新日志（进程仍活）", flush=True)
+                    last_log = time.time()
                 continue
+            if line == "":
+                break
+            last_log = time.time()
             fh.write(line)
             fh.flush()
             if t_menu is None and any(m in line for m in MENU_MARK):
@@ -108,6 +127,8 @@ def main() -> int:
                 t_join = time.time() - t0
                 print(f"  [join] {t_join:.1f}s  {line.strip()[:90]}", flush=True)
                 break
+    if t_menu is None:
+        print("  ! 超时/进程结束仍未到主菜单", flush=True)
 
     msg = args.message or args.message_template.replace("{edition}", args.edition).replace(
         "{menu}", f"{t_menu:.1f}" if t_menu else "?")
