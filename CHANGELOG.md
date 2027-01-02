@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 新增 `page` 分支与 `scripts/build_page.py`：极简 Claude 风下载选择页（直连 / ghproxy 线路1 / 线路2），已开 GitHub Pages
+- 新增 `.github/workflows/page.yml`：发版后自动重生成 page 分支
+
 - 全档位内置 Battle Music 1.2.3 + 自定义曲 Wind Rider（mp3→ogg，resourcepack + battlemusic-client.toml 预设七宗罪 Boss 与 default_song）
 - base 内置 Patrix 32x；default 资源包 4 个；full/ultra 8 个
 - 新增 editions/<档位>[/<平台>]/index.json（main 只放清单）与 packages.yml（CI 物化 packages 并推 packages 分支）

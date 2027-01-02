@@ -72,6 +72,8 @@ packages/ultra/pc/{...}
 
 ## 12 个发行包
 
+在线选择页（按档位 × 平台 × 获取方式点选，带直连与两条 ghproxy 线路）：<https://yingo-server.github.io/AHCIDY/>（`page` 分支，`page.yml` 在发版后自动刷新）。
+
 命名是平行后缀：`AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`
 
 | 文件 | 组成 | 项数 | 体积 |
