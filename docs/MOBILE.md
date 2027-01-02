@@ -11,6 +11,9 @@
 
 手机版（`*-mobile-*`）构建时会自动跳过它（`mods-add.json` 里 `"desktopOnly": true`）。
 
+另外 `editions.json` 的 mobile 变体还会剔除 **Spark** 与 **Observable**（都是桌面 JVM 剖析工具，手机上意义不大），
+所以 default-mobile / full-mobile 比 pc 版少这两个。
+
 ## 在 Android 上实测能正常加载的（来自同一份日志）
 
 - 基础玩法与性能：ae2、appmek、mekanism、mekanismgenerators、guideme、lithostitched、tectonic、tacz、sons_of_sins、touhou_little_maid、sodium、lithium、ferritecore、immediatelyfast、dynamic_fps、jei、jade、mousetweaks、mezz_config

@@ -160,9 +160,12 @@ def env_of(side: str) -> dict:
     return {"client": "required", "server": "required"}
 
 
+ED_NAMES = {"base": "基础版", "default": "标准版", "full": "完整版"}
+
+
 def readme_text(edition: str, variant: str, online: bool) -> str:
-    ed = "可选版" if edition == "optional" else "基础版"
-    var = "手机优化版" if variant == "mobile" else "标准版"
+    ed = ED_NAMES.get(edition, edition)
+    var = {"mobile": "手机优化版", "pc": "PC", "any": "不限平台"}.get(variant, variant)
     kind = "在线获取" if online else "离线包"
     if online:
         how = ("这是 Modrinth 格式整合包（.mrpack）。在支持 .mrpack 的启动器里导入本文件即可，"
@@ -173,14 +176,17 @@ def readme_text(edition: str, variant: str, online: bool) -> str:
                "不联网也能装；手动安装就是把 overrides/mods/ 复制到 .minecraft/mods/。")
     extra = ""
     if edition == "base":
-        extra += ("\n基础版 = 玩法模组（AE2、Mekanism、Tectonic、车万女仆、TaCZ、Sons of Sins 等 10 个）"
-                  " + 性能优化（Sodium、Lithium、FerriteCore、ImmediatelyFast、Dynamic FPS 以及 28 个性能补全）"
-                  "。没有 JEI / Jade / MouseTweaks 这类体验优化。\n")
+        extra += ("\n基础版 = 玩法模组 10 个（AE2、Applied Mekanistics、Mekanism、Mekanism Generators、GuideME、"
+                  "Tectonic、Lithostitched、车万女仆、TaCZ、Sons of Sins）+ 基础性能 5 个（Sodium、Lithium、"
+                  "FerriteCore、ImmediatelyFast、Dynamic FPS）+ 28 个性能补全。零体验优化。\n")
+    elif edition == "default":
+        extra += ("\n标准版 = 基础版 + 体验优化（JEI、Jade、MouseTweaks、MezzConfig）。\n")
     else:
-        extra += ("\n可选版 = 基础版 + 体验优化（JEI、Jade、MouseTweaks、MezzConfig）+ 6 个可选模组与 4 个依赖库"
+        extra += ("\n完整版 = 标准版 + mods-add（NeoCocoa 以外的 5 个可选模组与 4 个依赖库，或 6 个视平台）"
                   " + 6 个 32x 方向材质包 + 2 个红石材质包。\n")
     if variant == "mobile":
-        extra += "\n手机优化版：剔除了 desktop-only 模组（NeoCocoa 输入法需要 X11/Cocoa 原生库，Android 上会崩）。\n"
+        extra += ("\n手机优化版：剔除了 desktop-only 模组（NeoCocoa 需要 X11/Cocoa 原生库，Android 上会崩）"
+                  "以及 Spark、Observable 两个桌面剖析工具。\n")
     return (f"# AHCIDY {VERSION} — {ed}（{var}·{kind}）\n\n"
             f"Minecraft 1.21.1 / NeoForge {NEOFORGE} / Java 21\n\n{how}\n{extra}\n"
             "注意：lithostitched 内嵌 apollib 1.2.0，tectonic 内嵌 1.1.6，冲突时统一到 1.2.0。\n"
@@ -188,7 +194,10 @@ def readme_text(edition: str, variant: str, online: bool) -> str:
 
 
 def build(outdir: pathlib.Path, edition: str, variant: str, online: bool, entries: list[dict]) -> pathlib.Path:
-    tag = f"{edition}{'-mobile' if variant == 'mobile' else ''}-{'online' if online else 'offline'}-{VERSION}"
+    if variant == "any":
+        tag = f"{edition}-{'online' if online else 'offline'}-{VERSION}"
+    else:
+        tag = f"{edition}-{variant}-{'online' if online else 'offline'}-{VERSION}"
     path = outdir / f"AHCIDY-{tag}.mrpack"
     files = []
     if online:
@@ -200,8 +209,8 @@ def build(outdir: pathlib.Path, edition: str, variant: str, online: bool, entrie
                           "env": env_of(e["side"]), "downloads": [e["url"]], "fileSize": e["size"]})
     index = {
         "formatVersion": 1, "game": "minecraft", "versionId": VERSION,
-        "name": f"AHCIDY {'可选版' if edition == 'optional' else '基础版'} {VERSION}"
-                f"{'（手机）' if variant == 'mobile' else ''}",
+        "name": f"AHCIDY {ED_NAMES.get(edition, edition)} {VERSION}"
+                f"{'（手机）' if variant == 'mobile' else ('（PC）' if variant == 'pc' else '')}",
         "files": files,
         "dependencies": {"minecraft": "1.21.1", "neoforge": NEOFORGE},
     }
@@ -209,7 +218,7 @@ def build(outdir: pathlib.Path, edition: str, variant: str, online: bool, entrie
         zf.writestr("modrinth.index.json", json.dumps(index, ensure_ascii=False, indent=2) + "\n")
         zf.writestr("overrides/README.md", readme_text(edition, variant, online))
         zf.writestr("overrides/NOTICE.md", (ROOT / "mods" / "NOTICE.md").read_text(encoding="utf-8"))
-        if edition == "optional":
+        if edition == "full":
             zf.writestr("overrides/mods-add-NOTICE.md", (ROOT / "mods-add" / "NOTICE.md").read_text(encoding="utf-8"))
         for e in entries:
             if online and not e.get("bundled"):
@@ -234,7 +243,7 @@ def main() -> int:
     mod_defs = {m["modId"]: m for m in json.loads((ROOT / "mods.json").read_text(encoding="utf-8"))["mods"]}
     entries = load_entries()
 
-    mobile_extra_path = ROOT / editions["variants"]["mobile"].get("extraManifest", "mobile-mods.json")
+    mobile_extra_path = ROOT / (editions["variants"]["mobile"].get("extraManifest") or "mobile-mods.json")
     mobile_extra = []
     if mobile_extra_path.exists():
         for m in json.loads(mobile_extra_path.read_text(encoding="utf-8")).get("mods", []):
@@ -269,33 +278,44 @@ def main() -> int:
             seen_names.add(e["file"])
             edition_entries.append(e)
 
-        for variant, vcfg in editions["variants"].items():
-            chosen = [e for e in edition_entries if not (vcfg["excludeDesktopOnly"] and e.get("desktopOnly"))]
+        for variant in cfg.get("variants", list(editions["variants"])):
+            vcfg = editions["variants"][variant]
+            drop = set(vcfg.get("exclude", []))
+            chosen = [e for e in edition_entries
+                      if not (vcfg.get("excludeDesktopOnly") and e.get("desktopOnly"))
+                      and e.get("slug") not in drop]
             if variant == "mobile":
-                chosen = chosen + mobile_extra
+                chosen = chosen + [e for e in mobile_extra if e["file"] not in {x["file"] for x in chosen}]
             for online in (True, False):
                 p = build(outdir, edition, variant, online, chosen)
                 sha = hashlib.sha256(p.read_bytes()).hexdigest()
-                built.append((p.name, p.stat().st_size, sha, edition, variant, online, len(chosen)))
+                built.append((p.name, p.stat().st_size, sha, ED_NAMES.get(edition, edition),
+                              {"mobile": "手机", "pc": "PC", "any": "不限"}[variant], online, len(chosen)))
                 print(f"  {p.name:<44} {p.stat().st_size / 1048576:7.1f} MB  entries={len(chosen)}")
 
-    lines = [f"# AHCIDY {VERSION} 发行包", "",
-             "| 文件 | 版本 | 变体 | 获取方式 | 模组/文件数 | 大小 | SHA-256 |",
-             "|---|---|---|---|---|---|---|"]
+    lines = [f"# AHCIDY {VERSION} 发行包（3 档：base 不分平台，default/full 分 PC/手机；共 10 个）", "",
+             "| 文件 | 档位 | 平台 | 获取 | 项数 | 大小 | SHA-256 |", "|---|---|---|---|---|---|---|"]
     for name, size, sha, ed, var, online, n in built:
-        lines.append(f"| `{name}` | {'可选版' if ed == 'optional' else '基础版'} | "
-                     f"{'手机' if var == 'mobile' else '标准'} | {'在线' if online else '离线'} | {n} | "
+        lines.append(f"| `{name}` | {ed} | {var} | {'在线' if online else '离线'} | {n} | "
                      f"{size / 1048576:.1f} MB | `{sha}` |")
     lines += ["",
-              "## 组成", "",
-              "- **基础版（base）**：性能至上。玩法模组（AE2、Applied Mekanistics、Mekanism、Mekanism Generators、GuideME、"
-              "Tectonic、Lithostitched、车万女仆、TaCZ、Sons of Sins）+ 基础性能优化（Sodium、Lithium、FerriteCore、"
-              "ImmediatelyFast、Dynamic FPS）+ `perf-mods.json` 里 28 个性能补全。**不含** JEI / Jade / MouseTweaks 等体验优化。",
-              "- **可选版（optional）**：基础版 + 体验优化（JEI、Jade、MouseTweaks、MezzConfig）+ mods-add 的 6 个可选模组与 4 个依赖库 "
-              "+ 6 个 32x 方向材质包 + 2 个红石材质包。",
-              "- **标准版 / 手机优化版**：手机变体剔除 desktop-only 模组（NeoCocoa 需要 X11/Cocoa 原生库，Android 上会崩），"
-              "其余相同；手机专用模组清单 `mobile-mods.json` 一旦有内容会自动叠加到手机版。",
-              "- **在线获取 / 离线包**：在线版 `files` 写 Modrinth 直链 + sha1/sha512；离线版 `files` 为空，文件全在 `overrides/`。",
+              "## 三档组成", "",
+              "- **base 基础版**：性能至上，零体验优化。玩法 10 个（AE2、Applied Mekanistics、Mekanism、Mekanism Generators、"
+              "GuideME、Tectonic、Lithostitched、车万女仆、TaCZ、Sons of Sins）+ 基础性能 5 个（Sodium、Lithium、FerriteCore、"
+              "ImmediatelyFast、Dynamic FPS）+ perf-mods.json 的 28 个性能补全 = 43 项。",
+              "- **default 标准版**：base + 体验优化 4 个（JEI、MezzConfig、Jade、MouseTweaks）= 47 项。",
+              "- **full 完整版**：default + mods-add 10 个（6 个可选模组 + 4 个依赖库）+ 6 个 32x 方向材质包 + 2 个红石材质包 = 64 项（手机版 63 项）。",
+              "",
+              "## 平台与获取方式", "",
+              "- **pc**：电脑端（Windows / Linux / macOS）。",
+              "- **mobile**：安卓手机（ZalithLauncher / Pojav 一类），自动剔除 desktop-only 模组（NeoCocoa 需要 X11/Cocoa 原生库）。",
+              "- **platform**：base 档不分平台（文件名里没有 pc/mobile 段），default/full 才有 pc 与 mobile。",
+              "- **mobile** 额外剔除 Spark、Observable（桌面剖析工具）；**base** 为玩法 + 全部性能优化，零体验优化。",
+              "- **online**：mrpack 的 `files` 写 Modrinth 直链与 sha1/sha512，装的时候启动器自己去下。",
+              "- **offline**：`files` 为空，所有 jar 与材质包在 `overrides/` 里，不联网也能装。",
+              "",
+              "## 配置要求", "",
+              "见仓库 `docs/REQUIREMENTS.md`（PC 给 Intel/AMD CPU 与 NVIDIA/AMD 显卡，安卓给骁龙/天玑档位）。",
               "",
               "## 注意", "",
               "- `lithostitched` 内嵌 apollib 1.2.0，`tectonic` 内嵌 1.1.6，冲突时统一到 1.2.0。",

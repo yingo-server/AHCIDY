@@ -1,11 +1,11 @@
 {
-  "note": "发行版组成定义。base = 玩法模组 + 性能优化（不做体验优化）；optional = base + 体验优化（JEI/Jade/MouseTweaks）+ mods-add + 材质包。mobile 变体在对应版本上剔除 desktop-only 模组。",
+  "note": "发行档位定义：base 不分平台（只出 online/offline）；default、full 分 pc/mobile。mobile 剔除 desktop-only（NeoCocoa）以及 Spark/Observable（桌面剖析工具）。共 10 个包。",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "java": "21",
   "groups": {
     "gameplay": {
-      "desc": "玩法模组（原始整合包的科技/生物/地形/枪械/女仆）",
+      "desc": "玩法模组（服务端要求的那批）",
       "modIds": [
         "ae2",
         "appmek",
@@ -20,7 +20,7 @@
       ]
     },
     "performance": {
-      "desc": "基础性能优化（渲染/逻辑/内存/后台）",
+      "desc": "基础性能优化",
       "modIds": [
         "sodium",
         "lithium",
@@ -30,7 +30,7 @@
       ]
     },
     "qol": {
-      "desc": "体验优化（配方查询、方块信息、鼠标手势），只在 optional 版里",
+      "desc": "体验优化（JEI/Jade/MouseTweaks），default 起包含",
       "modIds": [
         "jei",
         "mezz_config",
@@ -40,33 +40,74 @@
     }
   },
   "perfMods": {
-    "desc": "性能补全清单（perf-mods.json 的 28 条），base 与 optional 都带",
+    "desc": "perf-mods.json 的 28 条性能补全，三档都带（mobile 额外去掉 spark / observable）",
     "enabled": true
   },
   "editions": {
     "base": {
-      "desc": "基础版：玩法 + 性能，性能至上，无体验优化",
-      "groups": ["gameplay", "performance"],
+      "desc": "基础版：全部玩法 + 全部性能优化，零体验优化，不分平台",
+      "groups": [
+        "gameplay",
+        "performance"
+      ],
       "perfMods": true,
       "modsAdd": false,
-      "resourcePacks": false
+      "resourcePacks": false,
+      "variants": [
+        "any"
+      ]
     },
-    "optional": {
-      "desc": "可选版：基础版 + 体验优化 + mods-add + 材质包",
-      "groups": ["gameplay", "performance", "qol"],
+    "default": {
+      "desc": "标准版：base + 体验优化（JEI/Jade/MouseTweaks/MezzConfig）",
+      "groups": [
+        "gameplay",
+        "performance",
+        "qol"
+      ],
+      "perfMods": true,
+      "modsAdd": false,
+      "resourcePacks": false,
+      "variants": [
+        "pc",
+        "mobile"
+      ]
+    },
+    "full": {
+      "desc": "完整版：default + mods-add（6 模组 + 4 依赖库）+ 8 个材质包",
+      "groups": [
+        "gameplay",
+        "performance",
+        "qol"
+      ],
       "perfMods": true,
       "modsAdd": true,
-      "resourcePacks": true
+      "resourcePacks": true,
+      "variants": [
+        "pc",
+        "mobile"
+      ]
     }
   },
   "variants": {
-    "standard": {
-      "desc": "标准版（电脑）",
-      "excludeDesktopOnly": false
+    "any": {
+      "desc": "不区分平台（base 档用，内容对 PC 和手机一致）",
+      "excludeDesktopOnly": false,
+      "exclude": [],
+      "extraManifest": null
+    },
+    "pc": {
+      "desc": "PC（Windows / Linux / macOS）",
+      "excludeDesktopOnly": false,
+      "exclude": [],
+      "extraManifest": null
     },
     "mobile": {
-      "desc": "手机优化版：剔除 desktop-only 模组，后续可叠加手机专用模组",
+      "desc": "安卓手机：剔除 desktop-only 与 Spark/Observable",
       "excludeDesktopOnly": true,
+      "exclude": [
+        "spark",
+        "observable"
+      ],
       "extraManifest": "mobile-mods.json"
     }
   }

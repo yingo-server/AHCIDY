@@ -40,12 +40,15 @@
 
 ## 发行版组成（editions.json）
 
-| 版本 | 玩法 | 性能（基础 5 + perf 28） | 体验优化（JEI/Jade/MouseTweaks） | mods-add | 材质包 |
-|---|---|---|---|---|---|
-| base | 有 | 有 | 无 | 无 | 无 |
-| optional | 有 | 有 | 有 | 有 | 有 |
+| 档位 | 玩法 | 性能（基础 5 + perf 28） | 体验优化（JEI/Jade/MouseTweaks） | mods-add | 材质包 | 项数 |
+|---|---|---|---|---|---|---|
+| base | 有 | 有 | 无 | 无 | 无 | 43 |
+| default | 有 | 有 | 有 | 无 | 无 | 47 |
+| full | 有 | 有 | 有 | 有 | 有 | 64（手机 63） |
 
-- 基础版 43 个 jar，可选版 64 项（56 jar + 8 材质包）。
+- 文件命名：`AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`（10 个包；base 不分平台，default/full 分 pc/mobile）。
+- mobile 剔除 NeoCocoa、Spark、Observable。
+- 配置要求见 [REQUIREMENTS.md](REQUIREMENTS.md)。
 - 手机变体（`*-mobile-*`）剔除 desktop-only 模组，见 [MOBILE.md](MOBILE.md)。
 - 体验优化严格不进 base：`check_manifests.py` 与 release 工作流都会断言这一点。
 

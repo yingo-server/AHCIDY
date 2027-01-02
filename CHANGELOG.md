@@ -17,6 +17,14 @@
 
 ### 后续
 
+- base 只含玩法 + 全部性能优化，零体验优化，且不分平台（只出 online/offline）
+- default / full 分 pc / mobile；mobile 剔除 NeoCocoa、Spark、Observable
+- 命名统一 `AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`，共 10 个包
+- docs/REQUIREMENTS.md 按实测（天玑 7025 + 8GB 跑 full 44 FPS）重写估算
+
+- 发行档位改为三档 base / default / full，命名统一为 `AHCIDY-<档位>-<平台>-<获取>-<版本>.mrpack`（3×2×2=12 包）
+- 新增 docs/REQUIREMENTS.md：按实测（天玑 7025 + 8GB 跑完整档 44 FPS）换算出 PC 与安卓各档配置
+
 - 发行版重组：base = 玩法 + 性能（性能至上，无体验优化）；optional = base + 体验优化 + mods-add + 材质包
 - 新增 `editions.json` 定义组成；`build_release.py` 输出 8 个 mrpack（base/optional × 标准/手机 × 在线/离线）
 - 新增 `docs/MOBILE.md`：Android 兼容清单（NeoCocoa 为 desktop-only，实测崩溃）

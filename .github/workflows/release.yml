@@ -63,39 +63,49 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, zipfile
+          import json, pathlib, re, zipfile
           files = sorted(pathlib.Path("dist").glob("AHCIDY-*.mrpack"))
-          assert len(files) == 8, [p.name for p in files]
-          qol_ids = {"jei.jar", "Jade", "mousetweaks"}
+          pat = re.compile(r"^AHCIDY-(base|default|full)(?:-(pc|mobile))?-(online|offline)-(\d+\.\d+\.\d+)\.mrpack$")
+          assert len(files) == 10, [p.name for p in files]
           for p in files:
+              m = pat.match(p.name)
+              assert m, f"命名不合规: {p.name}"
+              tier, platform, mode, ver = m.groups()
+              if tier == "base":
+                  assert platform is None, f"base 档不应带平台段: {p.name}"
+              else:
+                  assert platform in ("pc", "mobile"), f"default/full 档必须带 pc/mobile: {p.name}"
               with zipfile.ZipFile(p) as z:
                   assert z.testzip() is None, f"corrupt: {p}"
                   names = z.namelist()
-                  assert "modrinth.index.json" in names, p.name
                   idx = json.loads(z.read("modrinth.index.json"))
                   assert idx["formatVersion"] == 1 and idx["game"] == "minecraft"
                   assert idx["dependencies"]["minecraft"] == "1.21.1"
                   assert idx["dependencies"].get("neoforge")
                   jars = [n for n in names if n.startswith("overrides/mods/") and n.endswith(".jar")]
-                  packs = [n for n in names if n.endswith(".zip")]
-                  online = "-online-" in p.name
-                  optional = p.name.startswith("AHCIDY-optional")
-                  mobile = "-mobile-" in p.name
-                  if online:
+                  packs = [n for n in names if n.endswith(".zip") and n.startswith("overrides/resourcepacks/")]
+                  entries = [f["path"] for f in idx["files"]] + jars
+                  if mode == "online":
                       assert len(idx["files"]) >= 20, len(idx["files"])
                       assert all(f["downloads"] and f["hashes"]["sha512"] for f in idx["files"])
                   else:
                       assert idx["files"] == [], p.name
                       assert len(jars) >= 40, len(jars)
-                  if not optional:
-                      # 基础版里不能出现体验优化模组
-                      assert not any(("jei-" in n or "Jade-" in n or "MouseTweaks" in n) for n in jars), p.name
-                  if optional and not online:
+                  has_qol = any(("jei-" in n or "Jade-" in n or "MouseTweaks" in n) for n in names)
+                  if tier == "base":
+                      assert not has_qol, f"base 档不应含体验优化: {p.name}"
+                      assert not any("journeymap" in n.lower() for n in names), p.name
+                  else:
+                      assert has_qol or mode == "online", f"{tier} 档应含体验优化: {p.name}"
+                  if tier == "full" and mode == "offline":
                       assert len(packs) == 8, len(packs)
-                  if mobile and optional:
-                      assert not any("neococoa" in n.lower() for n in names), "手机版不应含 NeoCocoa"
-                  print(f"{p.name:<48} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} jars={len(jars)} packs={len(packs)}")
-          print("mrpack sanity OK (8 packages)")
+                  if tier != "full":
+                      assert not any("journeymap" in n.lower() for n in names), f"{tier} 档不应含 mods-add: {p.name}"
+                  if platform == "mobile":
+                      assert not any("neococoa" in n.lower() for n in names), f"手机版不应含 NeoCocoa: {p.name}"
+                      assert not any("spark-" in n.lower() or "observable-" in n.lower() for n in entries), f"手机版不应含 Spark/Observable: {p.name}"
+                  print(f"{p.name:<44} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} jars={len(jars)} packs={len(packs)}")
+          print("mrpack sanity OK (10 packages)")
           PY
           cat dist/SHA256SUMS.txt
 

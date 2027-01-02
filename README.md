@@ -117,29 +117,33 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
 
-## 发行包（Modrinth 格式，八个包）喵
+## 发行包（Modrinth 格式，10 个包）喵
 
-每次打 tag，GitHub Actions 自动构建并挂到 Release 上。八个包全是 **Modrinth 格式（.mrpack）**，ZalithLauncher、PojavLauncher 系列、Modrinth App、Prism、HMCL 都认喵。
+命名统一成一条平行后缀，记三段就行：
 
-组成由 [editions.json](editions.json) 定死：
+```
+AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack
+档位: base | default | full
+平台: 只有 default / full 有，取 pc 或 mobile；base 不分平台
+获取: online | offline
+```
 
-- **基础版（base）**：**性能至上**，不含任何体验优化。玩法模组（AE2、Applied Mekanistics、Mekanism 与 Generators、GuideME、Tectonic、Lithostitched、车万女仆、TaCZ、Sons of Sins）+ 基础性能（Sodium、Lithium、FerriteCore、ImmediatelyFast、Dynamic FPS）+ `perf-mods.json` 里 28 个性能补全 = **43 个 jar**。JEI / Jade / MouseTweaks 这些一个都不进。
-- **可选版（optional）**：基础版 + 体验优化（JEI、Jade、MouseTweaks、MezzConfig）+ mods-add 的 6 个可选模组与 4 个依赖库 + 6 个 32x 方向材质包 + 2 个红石材质包 = 64 项。
-- **标准 / 手机**：手机变体剔除 desktop-only 模组（现在是 NeoCocoa），其余交给 `mobile-mods.json` 后续叠加。
-- **在线获取 / 离线包**：在线版 `modrinth.index.json` 只写 Modrinth 直链和哈希；离线版 `files` 为空，文件全塞 `overrides/`，不联网也能装。
+三档组成（由 [editions.json](editions.json) 定死）：
 
-| 包 | 说明 | 体积 |
-|---|---|---|
-| `AHCIDY-base-online-0.1.0.mrpack` | 基础版在线获取 | 极小 |
-| `AHCIDY-base-offline-0.1.0.mrpack` | 基础版离线包，43 个 jar | 约 157 MB |
-| `AHCIDY-base-mobile-online-0.1.0.mrpack` | 基础版·手机·在线 | 极小 |
-| `AHCIDY-base-mobile-offline-0.1.0.mrpack` | 基础版·手机·离线 | 约 157 MB |
-| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取 | 约 0.4 MB |
-| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包 | 约 333 MB |
-| `AHCIDY-optional-mobile-online-0.1.0.mrpack` | 可选版·手机·在线 | 约 0.4 MB |
-| `AHCIDY-optional-mobile-offline-0.1.0.mrpack` | 可选版·手机·离线，已去掉 NeoCocoa | 约 333 MB |
+| 档位 | 组成 | 项数 | 平台 |
+|---|---|---|---|
+| **base** | 玩法 10 个（服务端要求那批）+ 基础性能 5 个 + 性能补全 28 个。**零体验优化**，性能至上 | 43 | 不分平台 |
+| **default** | base + 体验优化 4 个（JEI、MezzConfig、Jade、MouseTweaks） | 47（手机 45） | pc / mobile |
+| **full** | default + mods-add 10 个（6 可选模组 + 4 依赖库）+ 6 个 32x 方向材质包 + 2 个红石材质包 | 64（手机 61） | pc / mobile |
 
-手机端兼容清单在 [docs/MOBILE.md](docs/MOBILE.md)：实测会崩的只有 NeoCocoa 一个（X11/Cocoa 原生库），其余都能加载。
+十个文件：`AHCIDY-base-online-0.1.0.mrpack`、`AHCIDY-base-offline-0.1.0.mrpack`，
+加上 `default` / `full` × `pc` / `mobile` × `online` / `offline` 各四个（`AHCIDY-full-mobile-offline-0.1.0.mrpack` 这类）。
+
+- `mobile` 统一剔除 NeoCocoa（安卓会崩）+ Spark、Observable（桌面剖析工具）。
+- `online` 只写 Modrinth 直链和哈希，`offline` 的 `files` 为空、全塞 `overrides/`。
+
+配置要求见 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)：实测只有一条——天玑 7025 + 8 GB 跑 full 是 44 FPS
+（小地图最吃帧），base / default 去掉地图后估算 50–60；PC 侧给的是 Intel/AMD 的 CPU 与 NVIDIA/AMD 显卡档位喵。
 
 ## 怎么装喵
 

@@ -54,12 +54,19 @@ def main() -> int:
     for ename, cfg in ed["editions"].items():
         for gname in cfg["groups"]:
             assert gname in ed["groups"], f"{ename} 引用了未知分组 {gname}"
-    assert set(ed["editions"]) == {"base", "optional"}, list(ed["editions"])
-    assert set(ed["variants"]) == {"standard", "mobile"}, list(ed["variants"])
-    # base 不能含体验优化组
-    assert "qol" not in ed["editions"]["base"]["groups"], "base 版不应包含 qol 组"
-    assert ed["editions"]["base"]["modsAdd"] is False, "base 版不应包含 mods-add"
-    print(f"editions.json OK: base={len(ed['editions']['base']['groups'])} 组, optional={len(ed['editions']['optional']['groups'])} 组")
+    assert set(ed["editions"]) == {"base", "default", "full"}, list(ed["editions"])
+    assert set(ed["variants"]) == {"any", "pc", "mobile"}, list(ed["variants"])
+    by = {name: ed["editions"][name]["variants"] for name in ed["editions"]}
+    assert by["base"] == ["any"], f"base 不应分平台: {by['base']}"
+    assert by["default"] == ["pc", "mobile"] and by["full"] == ["pc", "mobile"], by
+    # 三档递进关系：base 无 qol/modsAdd；default 有 qol 无 modsAdd；full 全有
+    assert "qol" not in ed["editions"]["base"]["groups"], "base 档不应包含 qol 组"
+    assert ed["editions"]["base"]["modsAdd"] is False, "base 档不应包含 mods-add"
+    assert "qol" in ed["editions"]["default"]["groups"], "default 档应包含 qol 组"
+    assert ed["editions"]["default"]["modsAdd"] is False, "default 档不应包含 mods-add"
+    assert ed["editions"]["full"]["modsAdd"] is True and ed["editions"]["full"]["resourcePacks"] is True
+    total = sum(len(v) for v in by.values()) * 2
+    print(f"editions.json OK: {list(ed['editions'])}，平台变体 {by}，共 {total} 个包")
 
     assert (ROOT / "mods" / "NOTICE.md").exists(), "缺 mods/NOTICE.md"
     assert (ROOT / "mods" / "SHA256SUMS").exists(), "缺 mods/SHA256SUMS"
