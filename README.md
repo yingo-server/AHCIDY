@@ -112,7 +112,7 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 整合包本体之外还有两个可选目录，默认不装也能开局喵：
 
-- [mods-add/](mods-add/README.md)：6 个模组，NeoCocoa（输入法）、I18nUpdateMod（自动汉化）、JourneyMap（旅行地图）、More Mouse Tweaks（鼠标手势强化）、Double Doors（双开门）、Connected Glass（连纹玻璃）。
+- [mods-add/](mods-add/README.md)：6 个模组，NeoCocoa（输入法）、I18nUpdateMod（自动汉化）、JourneyMap（旅行地图）、More Mouse Tweaks（鼠标手势强化）、Double Doors（双开门）、Connected Glass（连纹玻璃），另有 4 个必需依赖库（Collective、Fusion、SuperMartijn642's Core Lib、Cloth Config）。
 - [resources-add/](mods-add/resources-add/README.md)：6 个 32x 方向材质包（Faithful 32x、Alacrity、Prime's HD Textures、Patrix 32x、Marlowww+、Dramatic Skys）和 2 个红石材质包（Redstone Tweaks、红石辅助）。
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
@@ -125,8 +125,8 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 |---|---|---|
 | `AHCIDY-base-online-0.1.0.mrpack` | 基础版在线获取：`modrinth.index.json` 里只有下载地址和哈希，安装时启动器自己去 Modrinth 拉 | 约 0.3 MB |
 | `AHCIDY-base-offline-0.1.0.mrpack` | 基础版离线包：`files` 为空，19 个 jar 全在 `overrides/mods/` 里 | 约 135 MB |
-| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取：多 6 个可选模组 + 8 个材质包的清单 | 约 0.4 MB |
-| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包：25 个 jar + 8 个材质包全带 | 约 300 MB |
+| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取：多 6 个可选模组 + 4 个依赖库 + 8 个材质包的清单 | 约 0.4 MB |
+| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包：29 个 jar + 8 个材质包全带 | 约 300 MB |
 
 在线版里 MezzConfig 没有 Modrinth 条目，它那 340 KB 直接放在 `overrides/mods/` 随包附带喵。离线版则什么都不需要联网，启动器把 overrides 铺开就能开一局。
 
@@ -209,7 +209,7 @@ cd mods && sha256sum -c SHA256SUMS
 
 `mods/` 里的 19 个 jar 是第三方作品，著作权和许可完全归各自的作者和团队所有。本仓库不主张其中任何权利，也不对其再许可。仓库只是把这些文件原样放在一起，图个安装和备份方便：没改过，没重新编译，没去掉任何版权声明，哈希记在 `mods/SHA256SUMS`，每个模组的许可逐条列在 [mods/NOTICE.md](mods/NOTICE.md) 喵。其中 Jade 是 CC-BY-NC-SA 4.0，TaCZ 是 GPL3 和 CC BY-NC-ND 4.0 混着，Sodium 是 Polyform Shield 1.0.0，这几条对再分发和修改都有限制，要用就照原条款来。哪位作者不希望自己的模组出现在这里，说一声，人家立刻删掉喵。
 
-`mods-add/` 里的 6 个可选模组与 8 个材质包同样是第三方作品，许可逐条在 [mods-add/NOTICE.md](mods-add/NOTICE.md)；`assets/icons/` 里的图标来自各模组在 Modrinth 的官方项目页，版权归作者，只用来做索引，说明在 [assets/icons/NOTICE.md](assets/icons/NOTICE.md)。
+`mods-add/` 里的 6 个可选模组、4 个依赖库与 8 个材质包同样是第三方作品，许可逐条在 [mods-add/NOTICE.md](mods-add/NOTICE.md)；`assets/icons/` 里的图标来自各模组在 Modrinth 的官方项目页，版权归作者，只用来做索引，说明在 [assets/icons/NOTICE.md](assets/icons/NOTICE.md)。
 
 本仓库自己写的部分，也就是 README、docs/、CONTRIBUTING.md、CHANGELOG.md、scripts/、mods.json、perf-mods.json、`assets/banner.svg`，以 CC0 1.0 发布，随便用、随便改、随便商用，不用署名也不用问喵。
 

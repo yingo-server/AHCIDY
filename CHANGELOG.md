@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 修复 mods-add 缺依赖：补 Collective（Double Doors 需要）、Fusion 与 SuperMartijn642's Core Lib（Connected Glass 需要）、Cloth Config（More Mouse Tweaks 需要）
+- CI 新增 server-smoke 的 addons 变体：把 mods-add 里服务端可用的模组装上一起启服，缺前置就会红
+
 - 发行包改用 Modrinth 格式（.mrpack）四个版本：基础/可选 × 在线获取/离线包（离线版把文件放进 overrides，files 为空）
 - 计划：另四个手机优化版（在现有基础上加移动端专用模组）
 

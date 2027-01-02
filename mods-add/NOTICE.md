@@ -1,6 +1,6 @@
 # mods-add 许可与归属
 
-`mods-add/` 下的 6 个 jar 与 `mods-add/resources-add/` 下的材质包都是第三方作品，
+`mods-add/` 下的 10 个 jar 与 `mods-add/resources-add/` 下的材质包都是第三方作品，
 原样收录、未作修改、未去除任何版权声明。著作权与许可归各自作者所有，本仓库不主张
 其中任何权利，也不对其再许可。收录用途仅为整合包的安装与备份，非商业。
 
@@ -8,13 +8,16 @@
 
 | 文件 | 模组 | 许可（Modrinth 标注） | 来源 |
 |---|---|---|---|
+| `cloth-config-15.0.166-neoforge.jar` | Cloth Config API | LGPL-3.0-only | https://modrinth.com/mod/cloth-config |
+| `collective-1.21.1-9.13.jar` | Collective | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/collective |
+| `connectedglass-1.1.15-neoforge-mc1.21.jar` | Connected Glass | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/connected-glass |
+| `doubledoors-1.21.1-7.7.jar` | Double Doors | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/double-doors |
+| `fusion-1.3.20-neoforge-mc1.21.1.jar` | Fusion (Connected Textures) | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/fusion-connected-textures |
 | `I18nUpdateMod-3.8.0-all.jar` | I18nUpdateMod | AGPL-3.0-only | https://modrinth.com/mod/i18nupdatemod |
-| `connectedglass-1.1.15-neoforge-mc1.21.jar` | Connected Glass | All Rights Reserved | https://modrinth.com/mod/connected-glass |
-| `doubledoors-1.21.1-7.7.jar` | Double Doors | All Rights Reserved | https://modrinth.com/mod/double-doors |
-| `journeymap-neoforge-1.21.1-6.0.12.jar` | JourneyMap | All Rights Reserved | https://modrinth.com/mod/journeymap |
+| `journeymap-neoforge-1.21.1-6.0.12.jar` | JourneyMap | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/journeymap |
 | `moremousetweaks-neoforge-1.1.1+1.21.1.jar` | More Mouse Tweaks | Apache-2.0 | https://modrinth.com/mod/moremousetweaks |
-| `neococoa-neoforge-1.0.1-1.21.1.jar` | NeoCocoa | MMPL-1.0.1 | https://modrinth.com/mod/neococoa |
-
+| `neococoa-neoforge-1.0.1-1.21.1.jar` | NeoCocoa | LicenseRef-MMPL-1.0.1 | https://modrinth.com/mod/neococoa |
+| `supermartijn642corelib-1.1.30-neoforge-mc1.21.jar` | SuperMartijn642's Core Lib | LicenseRef-All-Rights-Reserved | https://modrinth.com/mod/supermartijn642s-core-lib |
 ## 材质包
 
 | 文件 | 材质包 | 许可（Modrinth 标注） | 来源 |

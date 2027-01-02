@@ -123,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [base, perf]
+        variant: [base, perf, addons]
     steps:
       - uses: actions/checkout@v4
 
@@ -189,6 +189,10 @@ jobs:
       - name: Download perf mods from Modrinth (perf variant)
         if: matrix.variant == 'perf'
         run: python3 scripts/fetch_perf_mods.py --dest server/mods --server-only
+
+      - name: Install mods-add jars (addons variant)
+        if: matrix.variant == 'addons'
+        run: python3 scripts/install_addons_mods.py --dest server/mods
 
       - name: Boot server, probe and benchmark
         timeout-minutes: 40

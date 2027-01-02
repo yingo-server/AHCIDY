@@ -1,10 +1,10 @@
 # mods-add（可选）
 
-**这个目录是可选的。** 里面的 6 个模组不进整合包本体，不装也能正常开局；想要更顺手的输入法、地图、造景细节，再挑着装。
+**这个目录是可选的。** 里面的模组不进整合包本体，不装也能正常开局；想要更顺手的输入法、地图、造景细节，再挑着装。
 
-数据在 [mods-add.json](mods-add.json)，每个文件的哈希在 [SHA256SUMS](SHA256SUMS)。
+里面一共 10 个 jar：6 个可选模组 + 4 个它们必需的依赖库。数据在 [mods-add.json](mods-add.json)，哈希在 [SHA256SUMS](SHA256SUMS)。
 
-## 这 6 个是干什么的
+## 可选模组（6 个）
 
 | 模组 | 装哪边 | 做什么 |
 |---|---|---|
@@ -15,17 +15,29 @@
 | **Double Doors** | 双端 | 双开门。同款的两扇门、活板门、栅栏门一次全开全关，省得来回点两下。 |
 | **Connected Glass** | 双端 | 连纹玻璃。新增一批会互相拼缝的玻璃方块，摆成一面墙的时候纹路是连着的。 |
 
+## 依赖库（4 个，必需）
+
+| 库 | 谁需要 |
+|---|---|
+| **Collective** | Double Doors 需要（要求 9.9 以上，这里带 1.21.1-9.13） |
+| **Fusion (Connected Textures)** | Connected Glass 需要（要求 1.2.9 以上，这里带 1.3.20） |
+| **SuperMartijn642's Core Lib** | Connected Glass 需要（要求 1.1.17 以上、1.2.0 以下，这里带 1.1.30） |
+| **Cloth Config API** | More Mouse Tweaks 需要（这里带 15.0.166+neoforge） |
+
+上一版漏了这几个，进游戏会红字报错：`connectedglass requires fusion`、`connectedglass requires supermartijn642corelib`、`doubledoors requires collective`。现在补齐了喵。
+
 ## 怎么装
 
 ```bash
-# 单机：把 jar 直接丢进客户端的 mods/
+# 单机：把 jar 全部丢进客户端的 mods/
 cp mods-add/*.jar <你的整合包>/mods/
 
-# 开服：Double Doors 和 Connected Glass 加了方块与交互，服务端也要放这两份
-cp mods-add/doubledoors-*.jar mods-add/connectedglass-*.jar <服务器>/mods/
+# 开服：Double Doors、Connected Glass 和它们的依赖库服务端也要放
+cp mods-add/doubledoors-*.jar mods-add/connectedglass-*.jar mods-add/collective-*.jar \
+   mods-add/fusion-*.jar mods-add/supermartijn642corelib-*.jar <服务器>/mods/
 ```
 
-装完启动，在模组列表里能看到就说明加载成功了。四个客户端模组（NeoCocoa、I18nUpdateMod、JourneyMap、More Mouse Tweaks）在专用服务端上不需要，也不建议放。
+四个客户端模组（NeoCocoa、I18nUpdateMod、JourneyMap、More Mouse Tweaks）在专用服务端上不需要，也不建议放。
 
 校验一下文件没坏：
 
@@ -35,7 +47,7 @@ cd mods-add && sha256sum -c SHA256SUMS
 
 ## 许可与归属
 
-这 6 个 jar 都是第三方作品，原样收录、未作修改，著作权归各自作者所有，本仓库不主张权利，详细许可见 [NOTICE.md](NOTICE.md)。其中 JourneyMap、Double Doors、Connected Glass 在 Modrinth 上标的是 All Rights Reserved；NeoCocoa 是 MMPL-1.0.1，I18nUpdateMod 是 AGPL-3.0，More Mouse Tweaks 是 Apache-2.0。哪位作者不希望自己的作品出现在这里，说一声就删。
+这里的 jar 都是第三方作品，原样收录、未作修改，著作权归各自作者所有，本仓库不主张权利，详细许可见 [NOTICE.md](NOTICE.md)。其中 JourneyMap、Double Doors、Connected Glass、Collective、Fusion、SuperMartijn642's Core Lib 在 Modrinth 上标的是 All Rights Reserved；NeoCocoa 是 MMPL-1.0.1，I18nUpdateMod 是 AGPL-3.0，More Mouse Tweaks 是 Apache-2.0，Cloth Config 是 LGPL-3.0。哪位作者不希望自己的作品出现在这里，说一声就删。
 
 ## 同目录下的材质包
 
