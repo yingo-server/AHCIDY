@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """把 Adoptium Temurin 的 Windows JRE 安装包（.msi）拉到仓库 jre/ 目录。
 
-覆盖 Java 8 / 17 / 21 在 Windows 上 Adoptium 提供的全部架构：
+覆盖 Java 8 / 17 / 21 / 25 在 Windows 上 Adoptium 提供的全部架构：
+    25: x64（Adoptium 目前只给 25 的 x64）
     21: x64, aarch64
     17: x64, x86
     8 : x64, x86
@@ -17,7 +18,7 @@ import time
 import urllib.request
 
 API = "https://api.adoptium.net/v3/installer/latest/{ver}/ga/windows/{arch}/jre/hotspot/normal/eclipse?project=jdk"
-COMBOS = [(21, "x64"), (21, "aarch64"), (17, "x64"), (17, "x86"), (8, "x64"), (8, "x86")]
+COMBOS = [(25, "x64"), (21, "x64"), (21, "aarch64"), (17, "x64"), (17, "x86"), (8, "x64"), (8, "x86")]
 UA = "AHCIDY-JRE-Fetch/1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "jre"
@@ -75,7 +76,7 @@ def main() -> int:
         "# jre/ — Windows 用的 Java 运行时安装包（Adoptium Temurin JRE，.msi）",
         "",
         "由 `.github/workflows/jre.yml` 在 CI 里从 [Adoptium API](https://api.adoptium.net) 拉取，",
-        "覆盖 Java 8 / 17 / 21 在 Windows 上 Adoptium 提供的全部架构（x64 / x86 / arm64）。",
+        "覆盖 Java 8 / 17 / 21 / 25 在 Windows 上 Adoptium 提供的架构（x64 / x86 / arm64；25 只有 x64）。",
         "Minecraft 1.21.1 需要 **Java 21**，所以一般装 `OpenJDK21U-jre_x64_windows_*.msi` 或 arm64 版。",
         "",
         "## 文件",
