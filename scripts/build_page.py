@@ -91,6 +91,10 @@ TEMPLATE = """<!doctype html>
   .list li:last-child { border-bottom: 0; }
   .list li span { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
   .list .sum { color: var(--muted); font-size: 12.5px; }
+  .diff { margin: 0 0 6px; }
+  .diff .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+  .diff ul { grid-template-columns: 1fr 1fr; }
+  .up { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -127,6 +131,7 @@ const PROXIES = @@PROXIES@@;
 const TIERS = @@TIERS@@;
 const ASSETS = @@ASSETS@@;
 const LISTS = @@LISTS@@;
+const DIFFS = @@DIFFS@@;
 const RELEASE = "@@RELEASE@@";
 const REPO = "https://github.com/@@OWNER@@/@@REPO@@/releases/download/";
 
@@ -144,6 +149,7 @@ function fmt(bytes) {
 }
 const GROUP_NAMES = [["mods", "核心内容"], ["gameplay", "通用附加"], ["perf", "性能补全"], ["ext", "附加功能"], ["mods-add", "可选扩展"], ["ultra", "音效与视觉"]];
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+const GROUP_LABEL = Object.fromEntries(GROUP_NAMES);
 function renderLists() {
   const box = document.getElementById("modlist");
   const key = state.tier + "/" + state.platform;
@@ -151,7 +157,30 @@ function renderLists() {
   if (!L) { box.innerHTML = ""; return; }
   const by = {};
   L.mods.forEach(([n, v, g]) => { (by[g] = by[g] || []).push([n, v]); });
-  let html = `<h3>此版本包含的模组 · 共 ${L.mods.length} 个</h3>`;
+  let html = "";
+  const D = DIFFS[key] || DIFFS[state.tier + "/any"] || DIFFS[state.tier + "/pc"];
+  if (D) {
+    const head = D.first
+      ? `<h3>比上一档新增：这是第一档（base），以下即该档全部内容</h3>`
+      : `<h3>比上一档（${D.prev}）新增 <span class="up">${D.added.length} 个模组</span>` +
+        (D.addedPacks.length ? ` + <span class="up">${D.addedPacks.length} 个资源包</span>` : "") + `</h3>`;
+    html += `<div class="diff">` + head;
+    if (!D.first && D.added.length) {
+      html += `<ul>` + D.added.map(([n, v, g]) =>
+        `<li>${esc(n)}<span>${esc(GROUP_LABEL[g] || g)} · ${esc(v)}</span></li>`).join("") + `</ul>`;
+    }
+    if (!D.first && D.addedPacks.length) {
+      html += `<h3>新增资源包（${D.addedPacks.length}）</h3><ul>` + D.addedPacks.map(([n, v]) =>
+        `<li>${esc(n)}<span>${esc(v)}</span></li>`).join("") + `</ul>`;
+    }
+    if (D.removed.length || D.removedPacks.length) {
+      html += `<h3>比上一档少（平台限制剔除）</h3><ul>` +
+        D.removed.map(([n, v]) => `<li>− ${esc(n)}<span>${esc(v)}</span></li>`).join("") +
+        D.removedPacks.map(([n, v]) => `<li>− ${esc(n)}<span>${esc(v)}</span></li>`).join("") + `</ul>`;
+    }
+    html += `</div>`;
+  }
+  html += `<h3>此版本包含的模组 · 共 ${L.mods.length} 个</h3>`;
   GROUP_NAMES.forEach(([g, title]) => {
     if (!by[g]) return;
     html += `<h3>${title}（${by[g].length}）</h3><ul>` +
@@ -213,8 +242,8 @@ function render() {
     : state.tier === "ultra"
       ? "ultra 仅 PC；含音效与视觉 10 项，离线包约 600 MB+。"
       : state.platform === "mobile"
-        ? "手机版剔除 NeoCocoa / Spark / Observable；背包里的音乐播放器需 ZalithLauncher + MobileGlues。"
-        : "PC 标准版/完整版：MuoniumPlayer 与万用皮肤补丁已内置。";
+        ? "手机版剔除 Spark / Observable；Music HUD + Modern UI 保留（Modern UI 官方列表没有 Android，若渲染异常先删这两个）。"
+        : "PC 标准版/完整版：Music HUD（可扫码登录网易云账号）+ Modern UI + 万用皮肤补丁已内置。";
 }
 render();
 </script>
@@ -224,16 +253,40 @@ render();
 
 
 def load_lists() -> dict:
-    """读 editions/**/index.json，整理成 {edition/variant: {mods, packs}}。"""
+    """读 editions/**/index.json，整理成 {edition/variant: {mods, packs}} 以及相对上一档的新增/减少。"""
     out = {}
     for idx in sorted((ROOT / "editions").rglob("index.json")):
         doc = json.loads(idx.read_text(encoding="utf-8"))
         key = doc["edition"] + "/" + doc.get("variant", "any")
         out[key] = {
-            "mods": [[m["name"], m.get("version", ""), m.get("group", "mods")] for m in doc.get("mods", [])],
-            "packs": [[p["name"], p.get("version", "")] for p in doc.get("resourcepacks", [])],
+            "edition": doc["edition"], "variant": doc.get("variant", "any"),
+            "mods": [[m["name"], m.get("version", ""), m.get("group", "mods"), m.get("slug") or m["name"]]
+                     for m in doc.get("mods", [])],
+            "packs": [[p["name"], p.get("version", ""), "", p.get("slug") or p["name"]]
+                      for p in doc.get("resourcepacks", [])],
         }
-    return out
+    order = ["base", "default", "full", "ultra"]
+    diff = {}
+    for key, cur in out.items():
+        i = order.index(cur["edition"])
+        if i == 0:
+            diff[key] = {"first": True, "prev": None,
+                         "added": cur["mods"], "removed": [], "addedPacks": cur["packs"], "removedPacks": []}
+            continue
+        prev_ed = order[i - 1]
+        prev = out.get(f"{prev_ed}/{cur['variant']}") or out.get(f"{prev_ed}/any") or out.get(f"{prev_ed}/pc")
+        cur_ids = {m[3] for m in cur["mods"]}
+        prev_ids = {m[3] for m in prev["mods"]}
+        cur_p = {p[3] for p in cur["packs"]}
+        prev_p = {p[3] for p in prev["packs"]}
+        diff[key] = {
+            "first": False, "prev": prev_ed,
+            "added": [m for m in cur["mods"] if m[3] not in prev_ids],
+            "removed": [m for m in prev["mods"] if m[3] not in cur_ids],
+            "addedPacks": [p for p in cur["packs"] if p[3] not in prev_p],
+            "removedPacks": [p for p in prev["packs"] if p[3] not in cur_p],
+        }
+    return {"lists": out, "diff": diff}
 
 
 def main() -> int:
@@ -251,11 +304,13 @@ def main() -> int:
         if re.match(r"^AHCIDY-.+-online-|^AHCIDY-.+-offline-", name) and name.endswith(".mrpack"):
             assets[name] = int(a.get("size", 0))
 
+    lists = load_lists()
     html = (TEMPLATE
             .replace("@@PROXIES@@", json.dumps(PROXIES, ensure_ascii=False))
             .replace("@@TIERS@@", json.dumps(TIERS, ensure_ascii=False))
             .replace("@@ASSETS@@", json.dumps(assets, ensure_ascii=False, indent=1))
-            .replace("@@LISTS@@", json.dumps(load_lists(), ensure_ascii=False))
+            .replace("@@LISTS@@", json.dumps(lists["lists"], ensure_ascii=False))
+            .replace("@@DIFFS@@", json.dumps(lists["diff"], ensure_ascii=False))
             .replace("@@RELEASE@@", args.release)
             .replace("@@OWNER@@", OWNER).replace("@@REPO@@", REPO))
     # 清掉占位文案里不合适的片段

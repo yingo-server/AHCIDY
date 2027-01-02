@@ -40,18 +40,18 @@
 
 ## 发行版组成（editions.json）
 
-| 档位 | 玩法 | 性能 | 体验优化 | ext（Muonium+CSL） | mods-add | 材质包 | ultra 音效/视觉 | 项数 |
+| 档位 | 玩法 | 性能 | 体验优化 | ext（Music HUD + Modern UI + CSL） | mods-add | 材质包 | ultra 音效/视觉 | 项数 |
 |---|---|---|---|---|---|---|---|---|
 | base | 有 | 有 | 无 | 无 | 无 | 无 | 无 | 43 |
 | default | 有 | 有 | 有 | 有 | 无 | 无 | 无 | 49（手机 47） |
 | full | 有 | 有 | 有 | 有 | 有 | 有 | 无 | 66（手机 63） |
 | ultra（仅 PC） | 有 | 有 | 有 | 有 | 有 | 有 | 有（10 项） | 77 |
 
-- ext = `ext-mods.json`：MuoniumPlayer（本地 mods-ext/，desktopOnly）+ CustomSkinLoader（万用皮肤补丁）。
+- ext = `ext-mods.json`：Music HUD（网易云，扫码登录）+ Modern UI（前置）+ CustomSkinLoader（万用皮肤补丁）。均来自 Modrinth，仓库不再自带 jar。
 - ultra 音效/视觉 = `ultra-mods.json`：Sound Physics Remastered、MAtmos 8.0 + tct-core、TaCZ Sound Overhaul、Iris、Distant Horizons、Continuity: NeoForged、ETF、EMF、3D Skin Layers。
 
 - 文件命名：`AHCIDY-<档位>[-<平台>]-<获取>-<版本>.mrpack`（10 个包；base 不分平台，default/full 分 pc/mobile）。
-- mobile 剔除 NeoCocoa、Spark、Observable。
+- mobile 剔除 Spark、Observable；NeoCocoa 已全档位移除，MuoniumPlayer 已移除。
 - 配置要求见 [REQUIREMENTS.md](REQUIREMENTS.md)。
 - 手机变体（`*-mobile-*`）剔除 desktop-only 模组，见 [MOBILE.md](MOBILE.md)。
 - 体验优化严格不进 base：`check_manifests.py` 与 release 工作流都会断言这一点。

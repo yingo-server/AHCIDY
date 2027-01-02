@@ -1,27 +1,32 @@
 {
-  "note": "default 档及以上统一叠的两个模组：MuoniumPlayer（随仓库分发，非 Modrinth 条目）+ CustomSkinLoader（万用皮肤补丁，Modrinth）。",
+  "note": "default 档及以上统一叠的三个客户端模组：Music HUD（网易云音乐，可扫码登录账号）、Modern UI（Music HUD 前置 UI 框架）、CustomSkinLoader（万用皮肤补丁）。全部来自 Modrinth，仓库不再自带 jar。",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "mods": [
     {
-      "name": "MuoniumPlayer",
-      "slug": "muonium",
-      "version": "3.2.8",
-      "file": "MuoniumPlayer-1.21.1-neoforge-3.2.8.jar",
-      "localFile": true,
+      "name": "Music HUD",
+      "slug": "music-hud",
+      "version": "1.4.0-beta-1-hotfix+1.21.1",
       "side": "client-only",
-      "desktopOnly": false,
-      "role": "音乐播放器客户端：网易云/QQ/酷狗/B站/汽水/YouTube Music/Spotify 等音源、逐字歌词、灵动岛",
-      "license": "Apache-2.0",
-      "url": "https://github.com/zihe114514/MuoniumPlayer-multiversion",
-      "note": "手机上必须用 ZalithLauncher + MobileGlues 作为渲染器才能使用音乐播放器"
+      "role": "音乐播放器：网易云音乐，二维码/短信登录账号、收藏歌单、逐字歌词、HUD 与优雅 GUI、动态流体背景",
+      "license": "AGPL-3.0-only",
+      "url": "https://modrinth.com/mod/music-hud"
+    },
+    {
+      "name": "Modern UI",
+      "slug": "modern-ui",
+      "version": "3.13.0.1",
+      "side": "client-only",
+      "role": "Music HUD 的前置 UI 框架（Blaze3D/OpenGL 3.3+ 界面库，无原生库）",
+      "license": "LGPL-3.0-or-later",
+      "url": "https://modrinth.com/mod/modern-ui"
     },
     {
       "name": "CustomSkinLoader",
       "slug": "customskinloader",
       "version": "15.2-Universal",
       "side": "client-only",
-      "role": "万用皮肤补丁：离线/第三方账号也能加载并显示皮肤，支持多皮肤站",
+      "role": "万用皮肤补丁：离线/第三方账号也能加载并显示皮肤",
       "license": "GPL-3.0-only",
       "url": "https://modrinth.com/mod/customskinloader"
     }

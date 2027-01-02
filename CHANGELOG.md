@@ -17,6 +17,11 @@
 
 ### 后续
 
+- 删除 NeoCocoa（X11/Android 原生库崩溃）与 MuoniumPlayer（Skija 首启模态挡菜单）
+- ext 组改为 Music HUD（网易云，扫码/短信登录账号、歌词、HUD 与 GUI）+ Modern UI（前置）+ CustomSkinLoader
+- release 工作流：四档 client 门禁（到主菜单）不通过不许发版；新 release 不允许覆盖已存在 tag
+- 选择页新增「比上一档新增了哪些模组/资源包」对比区
+
 - 新增 `page` 分支与 `scripts/build_page.py`：极简 Claude 风下载选择页（直连 / ghproxy 线路1 / 线路2），已开 GitHub Pages
 - 新增 `.github/workflows/page.yml`：发版后自动重生成 page 分支
 

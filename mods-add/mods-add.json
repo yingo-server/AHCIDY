@@ -1,5 +1,5 @@
 {
-  "note": "可选扩展模组，放进 mods/ 才生效，不装不影响整合包本体。依赖库（collective / fusion / corelib / cloth-config）必须与需要它的模组一起装。",
+  "note": "可选扩展模组，放进 mods/ 才生效，不装不影响整合包本体。已移除 NeoCocoa（X11/Android 原生库崩溃）。",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "java": "21",
@@ -74,22 +74,6 @@
       "url": "https://modrinth.com/mod/moremousetweaks",
       "mobile": "mobile-ok",
       "mobileNote": "安卓可跑；触屏没有滚轮，功能用不上，手机版可不装"
-    },
-    {
-      "name": "NeoCocoa",
-      "slug": "neococoa",
-      "version": "1.0.1-1.21.1",
-      "file": "neococoa-neoforge-1.0.1-1.21.1.jar",
-      "sizeMB": 0.11,
-      "side": "client-only",
-      "role": "输入法支持",
-      "desc": "游戏内聊天框/搜索框可以直接用系统输入法打中文、日文、韩文，不用再翻出去打字",
-      "license": "LicenseRef-MMPL-1.0.1",
-      "url": "https://modrinth.com/mod/neococoa",
-      "desktopOnly": true,
-      "note": "依赖 X11/Cocoa 原生库（x11cocoainput），Android/ZalithLauncher 上会 UnsatisfiedLinkError 崩溃，手机端不要装",
-      "mobile": "desktop-only",
-      "mobileNote": "依赖 x11cocoainput 原生库（X11/Cocoa），Android 上 UnsatisfiedLinkError 直接崩（已实测）"
     },
     {
       "name": "Cloth Config API",

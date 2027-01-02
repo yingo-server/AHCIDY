@@ -34,7 +34,7 @@ jobs:
       - name: Pull only the LFS files this job needs
         run: |
           git lfs install --local
-          git lfs pull --include="mods/*.jar,mods-add/*.jar,mods-ext/*.jar"
+          git lfs pull --include="mods/*.jar,mods-add/*.jar"
           echo "mods: $(ls mods/*.jar | wc -l) jars, mods-add: $(ls mods-add/*.jar | wc -l) jars"
 
       - uses: actions/setup-python@v5
@@ -54,8 +54,6 @@ jobs:
           echo "mods/: $(ls mods/*.jar | wc -l) jars, checksums OK"
           (cd mods-add && sha256sum --check --quiet SHA256SUMS)
           echo "mods-add/: $(ls mods-add/*.jar | wc -l) jars, checksums OK"
-          (cd mods-ext && sha256sum --check --quiet SHA256SUMS)
-          echo "mods-ext/: $(ls mods-ext/*.jar | wc -l) jar, checksums OK"
           python3 - <<'PY'
           import pathlib, zipfile
           for p in pathlib.Path("mods-add").glob("*.jar"):

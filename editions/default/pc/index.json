@@ -598,16 +598,28 @@
    "repoPath": null
   },
   {
-   "name": "MuoniumPlayer",
-   "file": "MuoniumPlayer-1.21.1-neoforge-3.2.8.jar",
-   "slug": "muonium",
-   "version": "3.2.8",
+   "name": "Music HUD",
+   "file": "music_hud-neoforge-1.4.0-beta-1-hotfix+1.21.1.jar",
+   "slug": "music-hud",
+   "version": "1.4.0-beta-1-hotfix+1.21.1",
    "side": "client-only",
    "group": "ext",
-   "url": null,
-   "sha512": "80b1cb029b8ebcbf725e49644d8f514123db5a4046725b8a20152bac386ff3398d07493cea6eba3750ee215bee545da4ac1ce2d3c3639086a504eaa23fad4ba7",
-   "sizeMB": 29.76,
-   "repoPath": "mods-ext/MuoniumPlayer-1.21.1-neoforge-3.2.8.jar"
+   "url": "https://cdn.modrinth.com/data/7Rnb6oJr/versions/CofJVA1u/music_hud-neoforge-1.4.0-beta-1-hotfix%2B1.21.1.jar",
+   "sha512": "dcd7d949f83fde87d5b2775b942ae5bea3bece7812f5219702c6e20cb72a4e0b56743040542055c05d9303acdab433f50c73eee7e0869823783b07e14d577cd1",
+   "sizeMB": 5.23,
+   "repoPath": null
+  },
+  {
+   "name": "Modern UI",
+   "file": "ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar",
+   "slug": "modern-ui",
+   "version": "3.13.0.1",
+   "side": "client-only",
+   "group": "ext",
+   "url": "https://cdn.modrinth.com/data/3sjzyvGR/versions/eMf1VSQd/ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar",
+   "sha512": "6a6177ba866a1d5b3b3ed41b02f024b9783ab7b80c11d449093b802b79dc38863187b53be1bcb734c682f36bad1c164d1ee58d7b02cfd5336c5bedcff9501ac4",
+   "sizeMB": 24.06,
+   "repoPath": null
   },
   {
    "name": "CustomSkinLoader",

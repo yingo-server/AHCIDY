@@ -49,7 +49,7 @@ main 分支只放**清单与小文件**，大文件不进 main，省流量喵：
 editions.json            四档组成定义（哪些组、哪些材质包、哪个平台）
 mods/                    19 个基础 jar（LFS）
 mods-add/                可选模组 10 个 + resources-add/ 8 个材质包（LFS）
-mods-ext/                MuoniumPlayer 本地 jar（LFS）
+mods-ext/                ext 组说明（Music HUD / Modern UI / CustomSkinLoader 均来自 Modrinth，无本地 jar）
 overrides/               battlemusic-client.toml + AHCIDY-BattleMusic.zip（自定义曲目）
 editions/
   base/index.json
@@ -78,22 +78,24 @@ packages/ultra/pc/{...}
 
 | 文件 | 组成 | 项数 | 体积 |
 |---|---|---|---|
-| `AHCIDY-base-online-0.1.0.mrpack` | base · 不分平台 · 在线 | 46 | 极小 |
-| `AHCIDY-base-offline-0.1.0.mrpack` | base · 不分平台 · 离线 | 46 | ~265 MB |
-| `AHCIDY-default-pc-online-0.1.0.mrpack` | default · PC · 在线 | 55 | 0.4 MB |
-| `AHCIDY-default-pc-offline-0.1.0.mrpack` | default · PC · 离线 | 55 | ~285 MB |
-| `AHCIDY-default-mobile-online-0.1.0.mrpack` | default · 手机 · 在线 | 53 | 0.4 MB |
-| `AHCIDY-default-mobile-offline-0.1.0.mrpack` | default · 手机 · 离线 | 53 | ~280 MB |
-| `AHCIDY-full-pc-online-0.1.0.mrpack` | full · PC · 在线 | 68 | 0.4 MB |
-| `AHCIDY-full-pc-offline-0.1.0.mrpack` | full · PC · 离线 | 68 | ~450 MB |
-| `AHCIDY-full-mobile-online-0.1.0.mrpack` | full · 手机 · 在线 | 65 | 0.4 MB |
-| `AHCIDY-full-mobile-offline-0.1.0.mrpack` | full · 手机 · 离线 | 65 | ~445 MB |
-| `AHCIDY-ultra-pc-online-0.1.0.mrpack` | ultra · PC · 在线 | 78 | 0.4 MB |
-| `AHCIDY-ultra-pc-offline-0.1.0.mrpack` | ultra · PC · 离线 | 78 | ~610 MB |
+| `AHCIDY-base-online-0.2.0.mrpack` | base · 不分平台 · 在线 | 46 | 极小 |
+| `AHCIDY-base-offline-0.2.0.mrpack` | base · 不分平台 · 离线 | 46 | ~343 MB |
+| `AHCIDY-default-pc-online-0.2.0.mrpack` | default · PC · 在线 | 56 | 极小 |
+| `AHCIDY-default-pc-offline-0.2.0.mrpack` | default · PC · 离线 | 56 | ~382 MB |
+| `AHCIDY-default-mobile-online-0.2.0.mrpack` | default · 手机 · 在线 | 54 | 极小 |
+| `AHCIDY-default-mobile-offline-0.2.0.mrpack` | default · 手机 · 离线 | 54 | ~379 MB |
+| `AHCIDY-full-pc-online-0.2.0.mrpack` | full · PC · 在线 | 68 | 极小 |
+| `AHCIDY-full-pc-offline-0.2.0.mrpack` | full · PC · 离线 | 68 | ~458 MB |
+| `AHCIDY-full-mobile-online-0.2.0.mrpack` | full · 手机 · 在线 | 66 | 极小 |
+| `AHCIDY-full-mobile-offline-0.2.0.mrpack` | full · 手机 · 离线 | 66 | ~454 MB |
+| `AHCIDY-ultra-pc-online-0.2.0.mrpack` | ultra · PC · 在线 | 78 | 极小 |
+| `AHCIDY-ultra-pc-offline-0.2.0.mrpack` | ultra · PC · 离线 | 78 | ~623 MB |
 
+- 发版门禁：`release.yml` 先跑 **client-gate**（base / default-pc / full-pc / ultra-pc 四路真客户端必须都到主菜单），任一失败则不发布；**已存在的 release 不允许覆盖**，改动要发新版本号（v0.2.0 起）。
+- 选择页里每选一档都会显示「比上一档新增了哪些模组 / 资源包」（以及手机相对 PC 少什么）。
 - `online`：`modrinth.index.json` 里只有 Modrinth 直链 + sha1/sha512；`offline` 的 `files` 为空、东西全在 `overrides/`。
 - 所有包都自带 `overrides/config/battlemusic-client.toml` 与 `overrides/resourcepacks/AHCIDY-BattleMusic.zip`。
-- **手机版**剔除 NeoCocoa、Spark、Observable；MuoniumPlayer 保留，但**音乐播放器要用 ZalithLauncher + MobileGlues 渲染器**。
+- **手机版**剔除 Spark、Observable；Music HUD + Modern UI 保留（Modern UI 官方系统列表没有 Android，渲染异常就先删这两个）。NeoCocoa 已从所有档位移除。
 - `ultra` 只出 PC 两包。
 
 ## 全部模组清单
@@ -154,7 +156,8 @@ base（46）+ 体验优化 4 + ext 2 + 追加资源包 3 = 55（手机 53）：
 | MezzConfig | 0.7.6 | JEI 配置库 |
 | Jade | 15.10.6 | 看向方块显示信息 |
 | Mouse Tweaks | 2.26.1 | 背包鼠标手势 |
-| MuoniumPlayer | 3.2.8 | 音乐播放器（本地 jar）；手机需 Zalith + MobileGlues |
+| Music HUD | 1.4.0-beta-1-hotfix+1.21.1 | 网易云音乐播放器：**扫码/短信登录账号**、收藏歌单、逐字歌词、HUD + 优雅 GUI、动态流体背景 |
+| Modern UI | 3.13.0.1 | Music HUD 的前置 UI 框架（无原生库；官方支持 Windows 8.1+/Linux/macOS） |
 | CustomSkinLoader | 15.2-Universal | 万用皮肤补丁 |
 | Faithful 32x | 1.21.1-june-2026 | 原版画风 2 倍分辨率 |
 | Prime's HD Textures | 37 | 32x 重绘，带 PBR |
@@ -173,7 +176,6 @@ default（55）+ mods-add 10（Cloth Config 与底座重复去重后 +9）+ 余�
 | Connected Glass | 1.1.15-neoforge-mc1.21 | 连纹玻璃 |
 | More Mouse Tweaks | 1.1.1+1.21.1 | 鼠标手势强化 |
 | I18nUpdateMod | 3.8.0+forge | 自动加载 CFPA 汉化包 |
-| NeoCocoa | 1.0.1-1.21.1 | 输入法（手机剔除） |
 | Collective | 1.21.1-9.13 | 依赖库（Double Doors） |
 | Fusion (Connected Textures) | 1.3.20-neoforge-mc1.21.1 | 依赖库（Connected Glass） |
 | SuperMartijn642's Core Lib | 1.1.30-neoforge-mc1.21 | 依赖库（Connected Glass） |
@@ -204,11 +206,10 @@ full（68）+ 音效与视觉 10 = 78：
 
 | 模组 | 原因 |
 |---|---|
-| NeoCocoa | 依赖 X11/Cocoa 原生库 `x11cocoainput`，Android 上 `UnsatisfiedLinkError` 直接崩（已实测） |
 | Spark | 桌面 JVM 剖析（JNA / ByteBuddy attach） |
 | Observable | 桌面 JVM 剖析 |
 
-MuoniumPlayer 手机版保留，音乐播放器需要 **ZalithLauncher + MobileGlues 渲染器**；其他渲染器下不起作用，不用就删掉那个 jar。
+NeoCocoa（输入法）与 MuoniumPlayer（旧音乐播放器）已彻底移除：前者 X11/Android 都崩原生库，后者首启弹 Skija「待重启」模态挡主菜单。
 
 ## Battle Music 与自定义战斗曲
 
@@ -257,7 +258,7 @@ default_song = "battlemusic:wind_rider"
 2. 选一个包：只要性能 + 玩法选 `base`，单机推荐 `default`，要完整材料包选 `full`，极限音画选 `ultra`（仅 PC）。
 3. 在启动器（ZalithLauncher / Pojav / Modrinth App / Prism / HMCL）里「导入整合包」选中 `.mrpack`。
 4. 想直接拿文件而不是 mrpack 的话，看 `packages` 分支里每版一个的文件夹。
-5. 手机开音乐播放器要确认渲染器是 MobileGlues。
+5. 手机上 Music HUD 若渲染异常，删掉 Modern UI + Music HUD 两个 jar 即可（Modern UI 官方系统列表不含 Android）。
 
 ## CI 在测什么喵
 
@@ -286,7 +287,7 @@ default_song = "battlemusic:wind_rider"
 - Furti_Two（Sons of Sins）、Serene Wave / Timeless Squad（TaCZ）、Ivan Molodetskikh（Mouse Tweaks）
 - 28 个性能补全模组的作者（ModernFix、C2ME、Noisiumed、Sodium Extra、EntityCulling、Spark、Neruina、Chunky、Clumps……）
 - Serilum（Collective）、SuperMartijn642（Connected Glass / Fusion / CoreLib）、CFPA（I18nUpdateMod）、JourneyMap 团队、nEkotune（Battle Music）
-- 云杉、心事抱抱、N0ne、eyz2021、Chryui（MuoniumPlayer）；CustomSkinLoader 作者
+- Music HUD（Ephern）与 Modern UI（BloCyLimb）；CustomSkinLoader 作者
 - ultra 的音效与视觉作者（Sound Physics、MAtmos、TaCZ SR、Iris、Distant Horizons、Continuity、ETF/EMF、3D Skin Layers）
 - NeoForge 团队、Minecraft 模组工具链作者、MC 百科编辑们喵
 

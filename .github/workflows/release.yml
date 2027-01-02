@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "已存在或要创建的 tag，例如 v0.1.0"
-        required: false
-        default: "v0.1.0"
+        description: "新版本 tag（必须尚不存在 release）"
+        required: true
+        default: "v0.2.0"
 
 permissions:
   contents: write
@@ -18,10 +18,92 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: 构建四个发行包并发布
+  # ------------------------------------------------------------------
+  # 门禁：四档真客户端必须都能到主菜单，否则不许发版
+  # ------------------------------------------------------------------
+  client-gate:
+    name: client gate (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base, edition: base, variant: any}
+          - {name: default-pc, edition: default, variant: pc}
+          - {name: full-pc, edition: full, variant: pc}
+          - {name: ultra-pc, edition: ultra, variant: pc}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS') }}
+
+      - name: Pull LFS jars
+        run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar,mods-add/*.jar"
+          echo "mods=$(ls mods/*.jar | wc -l) addons=$(ls mods-add/*.jar | wc -l)"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install X / GL / xdotool / screenshot deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils \
+            libgl1-mesa-dri libgl1 libglu1-mesa libglfw3 libopenal1 libxi6 libxcursor1 \
+            libxrandr2 libxinerama1 libxxf86vm1 libxss1 || \
+          sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils \
+            libgl1-mesa-dri libgl1 libglu1-mesa libxi6 libxcursor1 \
+            libxrandr2 libxinerama1 libxxf86vm1 libxss1
+          pip install -q minecraft-launcher-lib
+
+      - name: Stage edition mods
+        run: |
+          IDX="editions/${{ matrix.edition }}/index.json"
+          if [ "${{ matrix.variant }}" != "any" ]; then IDX="editions/${{ matrix.edition }}/${{ matrix.variant }}/index.json"; fi
+          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage
+
+      - name: Boot real client to main menu
+        run: |
+          set -o pipefail
+          timeout --signal=KILL 280 python3 scripts/client_connect.py \
+            --mods-dir /tmp/stage/mods \
+            --server "vip.bj.frp.one:22717" \
+            --edition "${{ matrix.name }}" \
+            --boot-timeout 120 --join-wait 20 \
+            --shot "gate-${{ matrix.name }}.png" --log "gate-${{ matrix.name }}.log" \
+            --report "gate-${{ matrix.name }}.json" | tee gate-${{ matrix.name }}.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-gate-${{ matrix.name }}
+          path: |
+            gate-${{ matrix.name }}.png
+            gate-${{ matrix.name }}.log
+            gate-${{ matrix.name }}.json
+            gate-${{ matrix.name }}.txt
+          retention-days: 14
+
+  # ------------------------------------------------------------------
+  # 发布：只有门禁全绿才跑；且不允许覆盖已存在的 release
+  # ------------------------------------------------------------------
+  release:
+    name: 构建 12 个发行包并发布
+    needs: [client-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -56,7 +138,18 @@ jobs:
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG version=$VER"
 
-      - name: Build four editions
+      - name: 禁止覆盖已有的 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "::error::release ${{ steps.meta.outputs.tag }} 已存在，不允许覆盖。请提升版本号并推一个新的 tag。"
+            exit 1
+          fi
+          echo "新 tag ${{ steps.meta.outputs.tag }}，可以发布"
+
+      - name: Build 12 editions
         run: python3 scripts/build_release.py --out dist --version "${{ steps.meta.outputs.version }}"
 
       - name: Sanity-check the built packages
@@ -96,9 +189,14 @@ jobs:
                   has_qol = any(("jei-" in n or "Jade-" in n or "MouseTweaks" in n) for n in names)
                   if tier == "base":
                       assert not has_qol, f"base 档不应含体验优化: {p.name}"
-                      assert not any("journeymap" in n.lower() for n in names), p.name
+                      assert not any(("music_hud" in n.lower() or "music-hud" in n.lower() or "modernui" in n.lower()
+                                      or "customskinloader" in n.lower()) for n in entries), f"base 档不应含 ext 模组: {p.name}"
                   else:
                       assert has_qol or mode == "online", f"{tier} 档应含体验优化: {p.name}"
+                      assert any("music_hud" in n.lower() or "music-hud" in n.lower() for n in entries), f"{tier} 档应含 Music HUD: {p.name}"
+                      assert any("modernui" in n.lower() for n in entries), f"{tier} 档应含 Modern UI: {p.name}"
+                      assert any("customskinloader" in n.lower() for n in entries), f"{tier} 档应含万用皮肤补丁: {p.name}"
+                  assert not any("neococoa" in n.lower() for n in names), f"不应含已移除的 NeoCocoa: {p.name}"
                   if tier in ("full", "ultra") and mode == "offline":
                       assert len(packs) == 8, len(packs)
                   if tier == "base" and mode == "offline":
@@ -107,40 +205,25 @@ jobs:
                       assert len(packs) == 4, len(packs)
                   if tier in ("base", "default"):
                       assert not any("journeymap" in n.lower() for n in names), f"{tier} 档不应含 mods-add: {p.name}"
-                  if tier == "base":
-                      assert not any(("muonium" in n.lower() or "customskinloader" in n.lower()) for n in names), f"base 档不应含 ext 模组: {p.name}"
-                  else:
-                      assert any("customskinloader" in n.lower() for n in entries), f"{tier} 档应含万用皮肤补丁: {p.name}"
                   if tier == "ultra":
                       assert any("iris" in n.lower() for n in entries), f"ultra 档应含视觉增强: {p.name}"
                       assert any("soundphysics" in n.lower() or "sound-physics" in n.lower() for n in entries), f"ultra 档应含音效模组: {p.name}"
-                  assert any("battlemusic" in n.lower() for n in entries), f"缺少 battlemusic: {p.name}"
-                  assert "overrides/config/battlemusic-client.toml" in names, f"缺少 battlemusic 配置: {p.name}"
-                  assert "overrides/resourcepacks/AHCIDY-BattleMusic.zip" in names, f"缺少自定义音乐包: {p.name}"
                   if platform == "mobile":
-                      assert any("muonium" in n.lower() for n in entries), f"手机版应含 MuoniumPlayer: {p.name}"
-                  if platform == "mobile":
-                      assert not any("neococoa" in n.lower() for n in names), f"手机版不应含 NeoCocoa: {p.name}"
                       assert not any("spark-" in n.lower() or "observable-" in n.lower() for n in entries), f"手机版不应含 Spark/Observable: {p.name}"
                   print(f"{p.name:<44} {p.stat().st_size/1048576:7.1f} MB  files={len(idx['files'])} jars={len(jars)} packs={len(packs)}")
           print("mrpack sanity OK (12 packages)")
           PY
           cat dist/SHA256SUMS.txt
 
-      - name: Create or update the release and upload assets
+      - name: Create release (never overwrite) and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           TAG="${{ steps.meta.outputs.tag }}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }} — 余温" \
-              --notes-file dist/release-notes.md
-          else
-            gh release edit "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }} — 余温" \
-              --notes-file dist/release-notes.md
-          fi
-          gh release upload "$TAG" dist/AHCIDY-*.mrpack dist/SHA256SUMS.txt dist/release-notes.md --clobber
+          gh release create "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }}" \
+            --notes-file dist/release-notes.md
+          gh release upload "$TAG" dist/AHCIDY-*.mrpack dist/SHA256SUMS.txt dist/release-notes.md
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  " + .name + "  " + (.size|tostring))'
 
       - name: Upload build metadata

@@ -61,7 +61,7 @@ def main() -> int:
         for key in ("name", "slug", "version", "side", "role"):
             assert m.get(key), f"ultra-mods {m} 缺 {key}"
 
-    for d in ("mods", "mods-add", "mods-add/resources-add", "mods-ext"):
+    for d in ("mods", "mods-add", "mods-add/resources-add"):
         assert (ROOT / d / "SHA256SUMS").exists(), f"缺 {d}/SHA256SUMS"
 
     ed = json.loads((ROOT / "editions.json").read_text(encoding="utf-8"))
@@ -73,6 +73,7 @@ def main() -> int:
         for gname in cfg["groups"]:
             assert gname in ed["groups"], f"{ename} 引用了未知分组 {gname}"
     assert set(ed["editions"]) == {"base", "default", "full", "ultra"}, list(ed["editions"])
+    assert all(m["slug"] != "neococoa" for m in json.loads((ROOT / "mods-add" / "mods-add.json").read_text(encoding="utf-8"))["mods"])
     assert set(ed["variants"]) == {"any", "pc", "mobile"}, list(ed["variants"])
     by = {name: ed["editions"][name]["variants"] for name in ed["editions"]}
     assert by["base"] == ["any"], f"base 不应分平台: {by['base']}"
