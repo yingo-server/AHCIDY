@@ -24,8 +24,18 @@ jobs:
         python: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
         with:
-          lfs: true
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS') }}
+
+      - name: Pull only the LFS files this job needs
+        run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar,mods-add/*.jar"
+          echo "mods: $(ls mods/*.jar | wc -l) jars, mods-add: $(ls mods-add/*.jar | wc -l) jars"
 
       - uses: actions/setup-python@v5
         with:
@@ -44,14 +54,13 @@ jobs:
           echo "mods/: $(ls mods/*.jar | wc -l) jars, checksums OK"
           (cd mods-add && sha256sum --check --quiet SHA256SUMS)
           echo "mods-add/: $(ls mods-add/*.jar | wc -l) jars, checksums OK"
-          (cd mods-add/resources-add && sha256sum --check --quiet SHA256SUMS)
-          echo "mods-add/resources-add/: $(ls mods-add/resources-add/*.zip | wc -l) packs, checksums OK"
           python3 - <<'PY'
           import pathlib, zipfile
-          for p in list(pathlib.Path("mods-add").glob("*.jar")) + list(pathlib.Path("mods-add/resources-add").glob("*.zip")):
+          for p in pathlib.Path("mods-add").glob("*.jar"):
               with zipfile.ZipFile(p) as z:
                   assert z.testzip() is None, f"corrupt zip: {p}"
-          print("zip integrity OK")
+          print("mods-add zip integrity OK")
+          print("note: resources-add/*.zip 的哈希在本地用 `cd mods-add/resources-add && sha256sum -c SHA256SUMS` 校验（CI 不拉 120MB 材质包以省 LFS 流量）")
           PY
 
       - name: Validate manifests
@@ -117,11 +126,17 @@ jobs:
         variant: [base, perf]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
         with:
-          lfs: true
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS') }}
 
       - name: Confirm LFS jars are real files
         run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar"
           ls -lh mods/*.jar | head -3
           (cd mods && sha256sum --check --quiet SHA256SUMS)
           echo "mods: $(ls mods/*.jar | wc -l) jars ready"
