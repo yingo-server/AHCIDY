@@ -1,0 +1,110 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "已存在或要创建的 tag，例如 v0.1.0"
+        required: false
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 构建四个发行包并发布
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS') }}
+
+      - name: Pull LFS files needed for the offline editions
+        run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar,mods-add/*.jar,mods-add/resources-add/*.zip"
+          echo "mods: $(ls mods/*.jar | wc -l), mods-add: $(ls mods-add/*.jar | wc -l), packs: $(ls mods-add/resources-add/*.zip | wc -l)"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile-check release scripts
+        run: python3 -m py_compile scripts/build_release.py scripts/fetch_bundle.py
+
+      - name: Resolve tag and version
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          case "$TAG" in
+            v*) VER="${TAG#v}" ;;
+            *)  VER="$TAG"; TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG version=$VER"
+
+      - name: Build four editions
+        run: python3 scripts/build_release.py --out dist --version "${{ steps.meta.outputs.version }}"
+
+      - name: Sanity-check the built zips
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, zipfile
+          files = sorted(pathlib.Path("dist").glob("AHCIDY-*.zip"))
+          assert len(files) == 4, [p.name for p in files]
+          for p in files:
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None, f"corrupt: {p}"
+                  names = z.namelist()
+                  has_bundle = any(n.endswith("bundle.json") for n in names)
+                  has_fetch = any(n.endswith("fetch.py") for n in names)
+                  jars = [n for n in names if n.endswith(".jar")]
+                  packs = [n for n in names if n.endswith(".zip")]
+                  online = "online" in p.name
+                  print(f"{p.name:<34} {p.stat().st_size/1048576:7.1f} MB  bundle={has_bundle} fetch={has_fetch} jars={len(jars)} packs={len(packs)}")
+                  if online:
+                      assert has_bundle and has_fetch and len(packs) == 0
+                  else:
+                      assert len(jars) >= 19
+          print("zip sanity OK")
+          PY
+          cat dist/SHA256SUMS.txt
+
+      - name: Create or update the release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }} — 余温" \
+              --notes-file dist/release-notes.md
+          else
+            gh release edit "$TAG" --title "AHCIDY ${{ steps.meta.outputs.version }} — 余温" \
+              --notes-file dist/release-notes.md
+          fi
+          gh release upload "$TAG" dist/AHCIDY-*.zip dist/SHA256SUMS.txt dist/release-notes.md --clobber
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  " + .name + "  " + (.size|tostring))'
+
+      - name: Upload build metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-metadata
+          path: |
+            dist/release-notes.md
+            dist/SHA256SUMS.txt
+          retention-days: 14

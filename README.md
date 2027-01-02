@@ -117,6 +117,19 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
 
+## 发行包（四个版本）喵
+
+每个 tag 由 GitHub Actions 自动构建并挂到 Release 上，一共四个包喵：
+
+| 包 | 内容 | 体积 |
+|---|---|---|
+| `AHCIDY-base-offline-0.1.0.zip` | 基础版离线包：19 个 jar 全带 | 约 135 MB |
+| `AHCIDY-base-online-0.1.0.zip` | 基础版在线获取：只有 `bundle.json` + `fetch.py`，跑一下自己去 Modrinth 拉 | 约 0.4 MB |
+| `AHCIDY-optional-offline-0.1.0.zip` | 可选版离线包：基础 19 个 + 可选 6 个 + 8 个材质包 | 约 300 MB |
+| `AHCIDY-optional-online-0.1.0.zip` | 可选版在线获取：同上，只带清单和安装器 | 约 0.4 MB |
+
+在线版解压后 `python3 fetch.py`，按 `bundle.json` 里的 sha512 逐个校验，拉不到或哈希不对就报错，不糊弄人喵。MezzConfig 在 Modrinth 上没有独立条目，它那 340 KB 直接随在线包附带了。
+
 ## 怎么装喵
 
 1. 装 Java 21。

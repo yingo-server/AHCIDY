@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 新增 `.github/workflows/release.yml`：打 tag 自动构建四个发行包并发布到 Release
+- 新增 `scripts/build_release.py`（打包 基础/可选 × 在线/离线）与 `scripts/fetch_bundle.py`（在线版安装器）
+
 - README 改写为猫娘口吻（内容、数据、链接不变，仍然无 emoji）
 
 - 新增可选目录 `mods-add/`：6 个可选模组（NeoCocoa、I18nUpdateMod、JourneyMap、More Mouse Tweaks、Double Doors、Connected Glass）
