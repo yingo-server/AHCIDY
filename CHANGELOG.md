@@ -17,6 +17,10 @@
 
 ### 后续
 
+- 发行版重组：base = 玩法 + 性能（性能至上，无体验优化）；optional = base + 体验优化 + mods-add + 材质包
+- 新增 `editions.json` 定义组成；`build_release.py` 输出 8 个 mrpack（base/optional × 标准/手机 × 在线/离线）
+- 新增 `docs/MOBILE.md`：Android 兼容清单（NeoCocoa 为 desktop-only，实测崩溃）
+
 - 记录 Android 崩溃：NeoCocoa 需要 X11/Cocoa 原生库，手机上 UnsatisfiedLinkError → 已在 mods-add.json 标 desktopOnly
 - CI 修正：addons 变体也要拉 mods-add/*.jar 的 LFS 实体（之前没拉，服务端读到指针文件解压失败）
 

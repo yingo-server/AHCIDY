@@ -17,7 +17,8 @@
       "modrinth": "https://modrinth.com/mod/ae2",
       "mcmod": "https://www.mcmod.cn/class/260.html",
       "license": "See GitHub repository for details",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Applied Mekanistics",
@@ -30,7 +31,8 @@
       "modrinth": "https://modrinth.com/mod/applied-mekanistics",
       "mcmod": "https://www.mcmod.cn/class/6055.html",
       "license": "See GitHub repository for details",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Dynamic FPS",
@@ -43,7 +45,8 @@
       "modrinth": "https://modrinth.com/mod/dynamic-fps",
       "mcmod": "https://www.mcmod.cn/class/3074.html",
       "license": "MIT",
-      "side": "client-only"
+      "side": "client-only",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Ferrite Core",
@@ -56,7 +59,8 @@
       "modrinth": "https://modrinth.com/mod/ferrite-core",
       "mcmod": "https://www.mcmod.cn/class/3888.html",
       "license": "MIT",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "GuideME",
@@ -69,7 +73,8 @@
       "modrinth": "https://modrinth.com/mod/guideme",
       "mcmod": "https://www.mcmod.cn/class/18414.html",
       "license": "See GitHub repository for details",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "ImmediatelyFast",
@@ -82,7 +87,8 @@
       "modrinth": "https://modrinth.com/mod/immediatelyfast",
       "mcmod": "https://www.mcmod.cn/class/7948.html",
       "license": "LGPL-3.0-or-later",
-      "side": "client-only"
+      "side": "client-only",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Jade",
@@ -95,7 +101,8 @@
       "modrinth": "https://modrinth.com/mod/jade",
       "mcmod": "https://www.mcmod.cn/class/3482.html",
       "license": "CC-BY-NC-SA-4.0",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Just Enough Items",
@@ -108,7 +115,8 @@
       "modrinth": "https://modrinth.com/mod/jei",
       "mcmod": "https://www.mcmod.cn/class/459.html",
       "license": "The MIT License (MIT)",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Lithium",
@@ -121,7 +129,8 @@
       "modrinth": "https://modrinth.com/mod/lithium",
       "mcmod": "https://www.mcmod.cn/class/2292.html",
       "license": "LGPL-3.0-only",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Lithostitched",
@@ -134,7 +143,8 @@
       "modrinth": "https://modrinth.com/mod/lithostitched",
       "mcmod": "https://www.mcmod.cn/class/15187.html",
       "license": "MIT",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Mekanism",
@@ -147,7 +157,8 @@
       "modrinth": "https://modrinth.com/mod/mekanism",
       "mcmod": "https://www.mcmod.cn/class/187.html",
       "license": "MIT",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Mekanism: Generators",
@@ -160,7 +171,8 @@
       "modrinth": "https://modrinth.com/mod/mekanism-generators",
       "mcmod": "https://www.mcmod.cn/class/1323.html",
       "license": "MIT",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "MezzConfig（库）",
@@ -173,7 +185,8 @@
       "modrinth": null,
       "mcmod": null,
       "license": "META-INF/LICENSE-MezzConfig",
-      "side": "library"
+      "side": "library",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Mouse Tweaks",
@@ -186,7 +199,8 @@
       "modrinth": "https://modrinth.com/mod/mouse-tweaks",
       "mcmod": "https://www.mcmod.cn/class/1162.html",
       "license": "BSD-3-Clause",
-      "side": "client-only"
+      "side": "client-only",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Sodium",
@@ -199,7 +213,8 @@
       "modrinth": "https://modrinth.com/mod/sodium",
       "mcmod": "https://www.mcmod.cn/class/2785.html",
       "license": "Polyform-Shield-1.0.0",
-      "side": "client-only"
+      "side": "client-only",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Sons of Sins",
@@ -212,7 +227,8 @@
       "modrinth": "https://modrinth.com/mod/sons-of-sins",
       "mcmod": "https://www.mcmod.cn/class/6220.html",
       "license": "Academic Free License v3.0",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Tectonic",
@@ -225,7 +241,8 @@
       "modrinth": "https://modrinth.com/mod/tectonic",
       "mcmod": "https://www.mcmod.cn/class/8005.html",
       "license": "MIT",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Timeless & Classics Guns: Zero",
@@ -238,7 +255,8 @@
       "modrinth": "https://modrinth.com/mod/timeless-and-classics-zero",
       "mcmod": "https://www.mcmod.cn/class/14980.html",
       "license": "GPL3 / CC BY-NC-ND 4.0",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     },
     {
       "name": "Touhou Little Maid",
@@ -251,8 +269,10 @@
       "modrinth": "https://modrinth.com/mod/touhou-little-maid",
       "mcmod": "https://www.mcmod.cn/class/1796.html",
       "license": "MIT / CC BY-NC-SA 4.0",
-      "side": "both"
+      "side": "both",
+      "mobile": "mobile-ok"
     }
   ],
-  "sideNotes": "sodium / immediatelyfast / dynamic_fps / mousetweaks 只装客户端；其余 14 个可装上服务端（mezz_config 是库）。"
+  "sideNotes": "sodium / immediatelyfast / dynamic_fps / mousetweaks 只装客户端；其余 14 个可装上服务端（mezz_config 是库）。",
+  "mobileNote": "基础 19 个模组在 Android（ZalithLauncher + MobileGlues + Java 21）的一次真实启动日志里全部正常加载，未见 Nintendo 原生库依赖。"
 }

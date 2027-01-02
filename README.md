@@ -117,20 +117,29 @@ python3 scripts/fetch_perf_mods.py --dest mods                  # 全取（客�
 
 每个模组干什么、装客户端还是双端、许可是怎么标的，都写在 `mods-add/README.md` 和 `mods-add/NOTICE.md` 里喵，人家这边就不重复啦。
 
-## 发行包（Modrinth 格式，四个版本）喵
+## 发行包（Modrinth 格式，八个包）喵
 
-每次打 tag，GitHub Actions 自动构建并挂到 Release 上。四个包都是 **Modrinth 格式（.mrpack）**，因为 ZalithLauncher、PojavLauncher 系列、Modrinth App、Prism、HMCL 都认这个，别再直接丢普通 zip 了啦，那样启动器会喊「不支持的整合包」喵。
+每次打 tag，GitHub Actions 自动构建并挂到 Release 上。八个包全是 **Modrinth 格式（.mrpack）**，ZalithLauncher、PojavLauncher 系列、Modrinth App、Prism、HMCL 都认喵。
 
-| 包 | 内容 | 体积 |
+组成由 [editions.json](editions.json) 定死：
+
+- **基础版（base）**：**性能至上**，不含任何体验优化。玩法模组（AE2、Applied Mekanistics、Mekanism 与 Generators、GuideME、Tectonic、Lithostitched、车万女仆、TaCZ、Sons of Sins）+ 基础性能（Sodium、Lithium、FerriteCore、ImmediatelyFast、Dynamic FPS）+ `perf-mods.json` 里 28 个性能补全 = **43 个 jar**。JEI / Jade / MouseTweaks 这些一个都不进。
+- **可选版（optional）**：基础版 + 体验优化（JEI、Jade、MouseTweaks、MezzConfig）+ mods-add 的 6 个可选模组与 4 个依赖库 + 6 个 32x 方向材质包 + 2 个红石材质包 = 64 项。
+- **标准 / 手机**：手机变体剔除 desktop-only 模组（现在是 NeoCocoa），其余交给 `mobile-mods.json` 后续叠加。
+- **在线获取 / 离线包**：在线版 `modrinth.index.json` 只写 Modrinth 直链和哈希；离线版 `files` 为空，文件全塞 `overrides/`，不联网也能装。
+
+| 包 | 说明 | 体积 |
 |---|---|---|
-| `AHCIDY-base-online-0.1.0.mrpack` | 基础版在线获取：`modrinth.index.json` 里只有下载地址和哈希，安装时启动器自己去 Modrinth 拉 | 约 0.3 MB |
-| `AHCIDY-base-offline-0.1.0.mrpack` | 基础版离线包：`files` 为空，19 个 jar 全在 `overrides/mods/` 里 | 约 135 MB |
-| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取：多 6 个可选模组 + 4 个依赖库 + 8 个材质包的清单 | 约 0.4 MB |
-| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包：29 个 jar + 8 个材质包全带 | 约 300 MB |
+| `AHCIDY-base-online-0.1.0.mrpack` | 基础版在线获取 | 极小 |
+| `AHCIDY-base-offline-0.1.0.mrpack` | 基础版离线包，43 个 jar | 约 157 MB |
+| `AHCIDY-base-mobile-online-0.1.0.mrpack` | 基础版·手机·在线 | 极小 |
+| `AHCIDY-base-mobile-offline-0.1.0.mrpack` | 基础版·手机·离线 | 约 157 MB |
+| `AHCIDY-optional-online-0.1.0.mrpack` | 可选版在线获取 | 约 0.4 MB |
+| `AHCIDY-optional-offline-0.1.0.mrpack` | 可选版离线包 | 约 333 MB |
+| `AHCIDY-optional-mobile-online-0.1.0.mrpack` | 可选版·手机·在线 | 约 0.4 MB |
+| `AHCIDY-optional-mobile-offline-0.1.0.mrpack` | 可选版·手机·离线，已去掉 NeoCocoa | 约 333 MB |
 
-在线版里 MezzConfig 没有 Modrinth 条目，它那 340 KB 直接放在 `overrides/mods/` 随包附带喵。离线版则什么都不需要联网，启动器把 overrides 铺开就能开一局。
-
-**还有四个手机优化版在路上**：会在这一版基础上再叠移动端专用模组（触控、渲染降配那些），格式同样是 .mrpack，到时候一共八个包喵。
+手机端兼容清单在 [docs/MOBILE.md](docs/MOBILE.md)：实测会崩的只有 NeoCocoa 一个（X11/Cocoa 原生库），其余都能加载。
 
 ## 怎么装喵
 

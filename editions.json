@@ -1,0 +1,73 @@
+{
+  "note": "发行版组成定义。base = 玩法模组 + 性能优化（不做体验优化）；optional = base + 体验优化（JEI/Jade/MouseTweaks）+ mods-add + 材质包。mobile 变体在对应版本上剔除 desktop-only 模组。",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "java": "21",
+  "groups": {
+    "gameplay": {
+      "desc": "玩法模组（原始整合包的科技/生物/地形/枪械/女仆）",
+      "modIds": [
+        "ae2",
+        "appmek",
+        "mekanism",
+        "mekanismgenerators",
+        "guideme",
+        "tectonic",
+        "lithostitched",
+        "touhou_little_maid",
+        "tacz",
+        "sons_of_sins"
+      ]
+    },
+    "performance": {
+      "desc": "基础性能优化（渲染/逻辑/内存/后台）",
+      "modIds": [
+        "sodium",
+        "lithium",
+        "ferritecore",
+        "immediatelyfast",
+        "dynamic_fps"
+      ]
+    },
+    "qol": {
+      "desc": "体验优化（配方查询、方块信息、鼠标手势），只在 optional 版里",
+      "modIds": [
+        "jei",
+        "mezz_config",
+        "jade",
+        "mousetweaks"
+      ]
+    }
+  },
+  "perfMods": {
+    "desc": "性能补全清单（perf-mods.json 的 28 条），base 与 optional 都带",
+    "enabled": true
+  },
+  "editions": {
+    "base": {
+      "desc": "基础版：玩法 + 性能，性能至上，无体验优化",
+      "groups": ["gameplay", "performance"],
+      "perfMods": true,
+      "modsAdd": false,
+      "resourcePacks": false
+    },
+    "optional": {
+      "desc": "可选版：基础版 + 体验优化 + mods-add + 材质包",
+      "groups": ["gameplay", "performance", "qol"],
+      "perfMods": true,
+      "modsAdd": true,
+      "resourcePacks": true
+    }
+  },
+  "variants": {
+    "standard": {
+      "desc": "标准版（电脑）",
+      "excludeDesktopOnly": false
+    },
+    "mobile": {
+      "desc": "手机优化版：剔除 desktop-only 模组，后续可叠加手机专用模组",
+      "excludeDesktopOnly": true,
+      "extraManifest": "mobile-mods.json"
+    }
+  }
+}

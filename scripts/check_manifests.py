@@ -46,6 +46,21 @@ def main() -> int:
     for d in ("mods", "mods-add", "mods-add/resources-add"):
         assert (ROOT / d / "SHA256SUMS").exists(), f"缺 {d}/SHA256SUMS"
 
+    ed = json.loads((ROOT / "editions.json").read_text(encoding="utf-8"))
+    known = {m["modId"] for m in data["mods"]}
+    for gname, g in ed["groups"].items():
+        for mid in g["modIds"]:
+            assert mid in known, f"editions.json 的 {gname} 引用了未知 modId: {mid}"
+    for ename, cfg in ed["editions"].items():
+        for gname in cfg["groups"]:
+            assert gname in ed["groups"], f"{ename} 引用了未知分组 {gname}"
+    assert set(ed["editions"]) == {"base", "optional"}, list(ed["editions"])
+    assert set(ed["variants"]) == {"standard", "mobile"}, list(ed["variants"])
+    # base 不能含体验优化组
+    assert "qol" not in ed["editions"]["base"]["groups"], "base 版不应包含 qol 组"
+    assert ed["editions"]["base"]["modsAdd"] is False, "base 版不应包含 mods-add"
+    print(f"editions.json OK: base={len(ed['editions']['base']['groups'])} 组, optional={len(ed['editions']['optional']['groups'])} 组")
+
     assert (ROOT / "mods" / "NOTICE.md").exists(), "缺 mods/NOTICE.md"
     assert (ROOT / "mods" / "SHA256SUMS").exists(), "缺 mods/SHA256SUMS"
     print(f"mods.json OK: {len(ids)}；perf-mods.json OK: {len(slugs)}；"
