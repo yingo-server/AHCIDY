@@ -83,6 +83,14 @@ TEMPLATE = """<!doctype html>
   footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   a { color: inherit; }
   .hint { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .list { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 22px 16px; }
+  .list h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin: 16px 0 8px; }
+  .list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+  @media (max-width: 560px) { .list ul { grid-template-columns: 1fr; } }
+  .list li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .list li:last-child { border-bottom: 0; }
+  .list li span { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
+  .list .sum { color: var(--muted); font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -107,6 +115,8 @@ TEMPLATE = """<!doctype html>
 
   <p class="hint" id="hint"></p>
 
+  <div class="list" id="modlist"></div>
+
   <footer>
     全部版本与校验和：<a href="https://github.com/@@OWNER@@/@@REPO@@/releases">releases</a> ·
     源码与文档：<a href="https://github.com/@@OWNER@@/@@REPO@@">@@OWNER@@/@@REPO@@</a>
@@ -116,6 +126,7 @@ TEMPLATE = """<!doctype html>
 const PROXIES = @@PROXIES@@;
 const TIERS = @@TIERS@@;
 const ASSETS = @@ASSETS@@;
+const LISTS = @@LISTS@@;
 const RELEASE = "@@RELEASE@@";
 const REPO = "https://github.com/@@OWNER@@/@@REPO@@/releases/download/";
 
@@ -130,6 +141,25 @@ function fmt(bytes) {
   if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
   if (bytes >= 1024) return (bytes / 1024).toFixed(0) + " KB";
   return bytes + " B";
+}
+const GROUP_NAMES = [["mods", "核心内容"], ["gameplay", "通用附加"], ["perf", "性能补全"], ["ext", "附加功能"], ["mods-add", "可选扩展"], ["ultra", "音效与视觉"]];
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function renderLists() {
+  const box = document.getElementById("modlist");
+  const key = state.tier + "/" + state.platform;
+  const L = LISTS[key] || LISTS[state.tier + "/any"] || LISTS[state.tier + "/pc"];
+  if (!L) { box.innerHTML = ""; return; }
+  const by = {};
+  L.mods.forEach(([n, v, g]) => { (by[g] = by[g] || []).push([n, v]); });
+  let html = `<h3>此版本包含的模组 · 共 ${L.mods.length} 个</h3>`;
+  GROUP_NAMES.forEach(([g, title]) => {
+    if (!by[g]) return;
+    html += `<h3>${title}（${by[g].length}）</h3><ul>` +
+      by[g].map(([n, v]) => `<li>${esc(n)}<span>${esc(v)}</span></li>`).join("") + `</ul>`;
+  });
+  html += `<h3>资源包 · 共 ${L.packs.length} 个</h3><ul>` +
+    L.packs.map(([n, v]) => `<li>${esc(n)}<span>${esc(v)}</span></li>`).join("") + `</ul>`;
+  box.innerHTML = html;
 }
 function render() {
   const tiers = document.getElementById("tiers");
@@ -177,6 +207,7 @@ function render() {
     el.innerHTML = `<span>${label}</span><small>${prefix ? "经镜像加速" : "GitHub 官方"}</small>`;
     links.appendChild(el);
   });
+  renderLists();
   hint.textContent = state.tier === "base"
     ? "base 不分平台，手机与 PC 同一份；含 Battle Music 与 Patrix 32x。"
     : state.tier === "ultra"
@@ -190,6 +221,19 @@ render();
 </body>
 </html>
 """
+
+
+def load_lists() -> dict:
+    """读 editions/**/index.json，整理成 {edition/variant: {mods, packs}}。"""
+    out = {}
+    for idx in sorted((ROOT / "editions").rglob("index.json")):
+        doc = json.loads(idx.read_text(encoding="utf-8"))
+        key = doc["edition"] + "/" + doc.get("variant", "any")
+        out[key] = {
+            "mods": [[m["name"], m.get("version", ""), m.get("group", "mods")] for m in doc.get("mods", [])],
+            "packs": [[p["name"], p.get("version", "")] for p in doc.get("resourcepacks", [])],
+        }
+    return out
 
 
 def main() -> int:
@@ -211,6 +255,7 @@ def main() -> int:
             .replace("@@PROXIES@@", json.dumps(PROXIES, ensure_ascii=False))
             .replace("@@TIERS@@", json.dumps(TIERS, ensure_ascii=False))
             .replace("@@ASSETS@@", json.dumps(assets, ensure_ascii=False, indent=1))
+            .replace("@@LISTS@@", json.dumps(load_lists(), ensure_ascii=False))
             .replace("@@RELEASE@@", args.release)
             .replace("@@OWNER@@", OWNER).replace("@@REPO@@", REPO))
     # 清掉占位文案里不合适的片段
