@@ -43,7 +43,7 @@ def main() -> int:
     mods.mkdir(parents=True)
     drop = {x.strip().lower() for x in args.exclude.split(",") if x.strip()}
     for m in doc["mods"]:
-        if m.get("slug", "").lower() in drop or any(d in m["file"].lower() for d in drop):
+        if (m.get("slug") or "").lower() in drop or any(d in m["file"].lower() for d in drop):
             print("  - skip", m["file"])
             continue
         t = mods / m["file"]
