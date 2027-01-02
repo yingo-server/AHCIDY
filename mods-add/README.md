@@ -26,6 +26,8 @@
 
 上一版漏了这几个，进游戏会红字报错：`connectedglass requires fusion`、`connectedglass requires supermartijn642corelib`、`doubledoors requires collective`。现在补齐了喵。
 
+> 小提醒：`perf-mods.json` 里也带了一个 Cloth Config（More Culling 要用）。同时装性能补全和这里的 Cloth Config，会变成两个同 modId 的 jar，删掉一份就行。
+
 ## 怎么装
 
 ```bash

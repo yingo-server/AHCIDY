@@ -38,6 +38,20 @@
    Reese's Sodium Options、More Culling、Particle Core、LightLoad），装在服务端会崩。
    `side=auto` 的条目由脚本读 jar 内 `neoforge.mods.toml` 的 side 声明自动判定。
 
+## 依赖核对（已用脚本逐个 jar 跑过）
+
+`neoforge.mods.toml` 里的 required 依赖 + 版本范围，对四套组合逐条比对，结果：
+
+| 组合 | modId 数 | 必需依赖条数 | 缺失/不满足 |
+|---|---|---|---|
+| base（mods/ 19 个） | 25 | 48 | 0 |
+| optional（mods/ + mods-add/ 10 个） | 36 | 68 | 0 |
+| base + perf（28 个补全） | 75 | 140 | 0 |
+| base + addons + perf | 85 | 160 | 0 |
+
+mods-add 的 4 个依赖库（Collective、Fusion、SuperMartijn642's Core Lib、Cloth Config）只属于扩展包，**不要放进 mods/**。
+另外 Cloth Config 在 `perf-mods.json` 里也有一份，两套一起装时保留一份即可。
+
 ## 装机流程
 
 1. 安装 Java 21。
