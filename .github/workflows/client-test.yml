@@ -1,0 +1,100 @@
+name: client-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "档位"
+        default: "full"
+        type: choice
+        options: [base, default, full, ultra]
+      variant:
+        description: "平台"
+        default: "pc"
+        type: choice
+        options: [pc, mobile, any]
+      server:
+        description: "服务器地址"
+        default: "vip.bj.frp.one:22717"
+
+permissions:
+  contents: read
+
+jobs:
+  client-test:
+    name: 真实客户端测试 + 连服发消息
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('mods/SHA256SUMS', 'mods-add/SHA256SUMS', 'mods-add/resources-add/SHA256SUMS', 'mods-ext/SHA256SUMS') }}
+
+      - name: Pull LFS jars
+        run: |
+          git lfs install --local
+          git lfs pull --include="mods/*.jar,mods-add/*.jar,mods-ext/*.jar"
+          echo "mods=$(ls mods/*.jar | wc -l)"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install X / GL / xdotool / screenshot deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils \
+            libgl1-mesa-dri libgl1 libglu1-mesa libglfw3 libopenal1 libxi6 libxcursor1 \
+            libxrandr2 libxinerama1 libxxf86vm1 libxss1 || \
+          sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils \
+            libgl1-mesa-dri libgl1 libglu1-mesa libxi6 libxcursor1 \
+            libxrandr2 libxinerama1 libxxf86vm1 libxss1
+          pip install -q minecraft-launcher-lib
+
+      - name: Stage edition mods
+        run: |
+          IDX="editions/${{ github.event.inputs.edition || 'full' }}/${{ github.event.inputs.variant || 'pc' }}/index.json"
+          if [ ! -f "$IDX" ]; then IDX="editions/${{ github.event.inputs.edition || 'full' }}/index.json"; fi
+          python3 scripts/stage_client.py --index "$IDX" --dest /tmp/stage
+
+      - name: Launch client, join server, send message
+        run: |
+          set -o pipefail
+          python3 scripts/client_connect.py \
+            --mods-dir /tmp/stage/mods \
+            --server "${{ github.event.inputs.server || 'vip.bj.frp.one:22717' }}" \
+            --edition "${{ github.event.inputs.edition || 'full' }}-${{ github.event.inputs.variant || 'pc' }}" \
+            --shot client-shot.png --log client.log --report client-report.json | tee client-run.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### client-test"
+            echo ""
+            echo "```"
+            tail -30 client-run.txt 2>/dev/null || true
+            echo "```"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-test-logs
+          path: |
+            client-shot.png
+            client.log
+            client-report.json
+            client-run.txt
+          retention-days: 14
