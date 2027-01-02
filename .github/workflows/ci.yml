@@ -137,6 +137,10 @@ jobs:
         run: |
           git lfs install --local
           git lfs pull --include="mods/*.jar"
+          if [ "${{ matrix.variant }}" = "addons" ]; then
+            git lfs pull --include="mods-add/*.jar"
+          fi
+          ls -lh mods-add/*.jar | head -3
           ls -lh mods/*.jar | head -3
           (cd mods && sha256sum --check --quiet SHA256SUMS)
           echo "mods: $(ls mods/*.jar | wc -l) jars ready"

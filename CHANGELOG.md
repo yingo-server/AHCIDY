@@ -17,6 +17,9 @@
 
 ### 后续
 
+- 记录 Android 崩溃：NeoCocoa 需要 X11/Cocoa 原生库，手机上 UnsatisfiedLinkError → 已在 mods-add.json 标 desktopOnly
+- CI 修正：addons 变体也要拉 mods-add/*.jar 的 LFS 实体（之前没拉，服务端读到指针文件解压失败）
+
 - 修复 mods-add 缺依赖：补 Collective（Double Doors 需要）、Fusion 与 SuperMartijn642's Core Lib（Connected Glass 需要）、Cloth Config（More Mouse Tweaks 需要）
 - CI 新增 server-smoke 的 addons 变体：把 mods-add 里服务端可用的模组装上一起启服，缺前置就会红
 

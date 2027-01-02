@@ -15,6 +15,16 @@
 | **Double Doors** | 双端 | 双开门。同款的两扇门、活板门、栅栏门一次全开全关，省得来回点两下。 |
 | **Connected Glass** | 双端 | 连纹玻璃。新增一批会互相拼缝的玻璃方块，摆成一面墙的时候纹路是连着的。 |
 
+## 手机端注意（ZalithLauncher / Pojav 一类）
+
+**NeoCocoa 在 Android 上会崩，别装。** 它要加载原生库 `x11cocoainput`，Android 没有这个库，加载时
+`UnsatisfiedLinkError: Unable to load library 'x11cocoainput'`，然后 NeoForge 直接判成
+「Failed to wait for future Common setup, 1 errors found」整局进不去。手机上输入法交给启动器的虚拟键盘就行，
+这一项留到电脑版再用。
+
+其余几个（I18nUpdateMod、JourneyMap、More Mouse Tweaks、Double Doors、Connected Glass 与四个依赖库）
+在 Android 上没见到相关报错；JourneyMap 只是走网上地图接口，离线下不依赖它。
+
 ## 依赖库（4 个，必需）
 
 | 库 | 谁需要 |

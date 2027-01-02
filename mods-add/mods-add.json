@@ -75,7 +75,9 @@
       "role": "输入法支持",
       "desc": "游戏内聊天框/搜索框可以直接用系统输入法打中文、日文、韩文，不用再翻出去打字",
       "license": "LicenseRef-MMPL-1.0.1",
-      "url": "https://modrinth.com/mod/neococoa"
+      "url": "https://modrinth.com/mod/neococoa",
+      "desktopOnly": true,
+      "note": "依赖 X11/Cocoa 原生库（x11cocoainput），Android/ZalithLauncher 上会 UnsatisfiedLinkError 崩溃，手机端不要装"
     },
     {
       "name": "Cloth Config API",
